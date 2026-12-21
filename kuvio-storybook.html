@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuvio — Alkaa Design System Storybook (v1.5)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Kuvio Typography Stacks (Bundled OFL fonts in KMP, graceful system fallback in sandbox) */
+    .kuvio-font-display {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    }
+    .kuvio-font-ui {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* =========================================
+       Kuvio Scoped Light / Dark Token Surfaces
+       ========================================= */
+    .kuvio-stage {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .kuvio-stage[data-theme="light"] {
+      --k-canvas: #F3F5FA;
+      --k-canvas-bg:
+        radial-gradient(circle at 10% 10%, rgba(66, 165, 245, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(126, 87, 194, 0.11) 0%, transparent 45%),
+        #F3F5FA;
+      --k-ambient-bg:
+        radial-gradient(circle at 12% 4%, rgba(66, 165, 245, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(126, 87, 194, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(38, 166, 154, 0.10) 0%, transparent 40%),
+        #F3F5FA;
+      --k-bottom-scrim: linear-gradient(to top, rgba(243, 245, 250, 0.94) 0%, rgba(243, 245, 250, 0.58) 55%, rgba(243, 245, 250, 0) 100%);
+      --k-surface: #FFFFFF;
+      --k-chrome: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 249, 255, 0.96) 100%);
+      --k-chrome-border: rgba(255, 255, 255, 0.95);
+      --k-chrome-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1.5px 1px rgba(255, 255, 255, 1);
+      --k-lens-bg: linear-gradient(180deg, #FFFFFF 0%, #EEF4FF 100%);
+      --k-lens-shadow: 0 2px 8px rgba(0, 95, 177, 0.12), inset 0 1px 1px #FFFFFF;
+      --k-input: #EBEEF6;
+      --k-chip: #EBEEF6;
+      --k-ink-1: #111827;
+      --k-ink-2: #5A6478;
+      --k-ink-3: #8490A4;
+      --k-accent: #005FB1;
+      --k-on-accent: #FFFFFF;
+      --k-accent-bg: #E3EFFB;
+      --k-outline: rgba(15, 23, 42, 0.065);
+      --k-hairline: rgba(15, 23, 42, 0.08);
+      --k-shadow: 0 4px 16px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --k-fab-bg: linear-gradient(180deg, #2986E0 0%, #005FB1 100%);
+      --k-fab-shadow: 0 10px 22px -4px rgba(0, 95, 177, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.50);
+      --k-privacy-bg: linear-gradient(155deg, #EBF6FF 0%, #E8F9F6 100%);
+      --k-privacy-border: rgba(38, 166, 154, 0.26);
+      --k-privacy-pill: rgba(255, 255, 255, 0.78);
+      --k-privacy-ink: #167E73;
+      --k-urgent: #C62828;
+      --k-urgent-bg: #FDECEC;
+      --k-track: rgba(15, 23, 42, 0.08);
+    }
+
+    .kuvio-stage[data-theme="dark"] {
+      --k-canvas: #0B0E14;
+      --k-canvas-bg:
+        radial-gradient(circle at 12% 10%, rgba(66, 165, 245, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(126, 87, 194, 0.14) 0%, transparent 45%),
+        #0B0E14;
+      --k-ambient-bg:
+        radial-gradient(circle at 14% 4%, rgba(66, 165, 245, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(126, 87, 194, 0.15) 0%, transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(38, 166, 154, 0.12) 0%, transparent 42%),
+        #0B0E14;
+      --k-bottom-scrim: linear-gradient(to top, rgba(11, 14, 20, 0.94) 0%, rgba(11, 14, 20, 0.58) 55%, rgba(11, 14, 20, 0) 100%);
+      --k-surface: #181D29;
+      --k-chrome: linear-gradient(165deg, #262D3F 0%, #1B202E 100%);
+      --k-chrome-border: rgba(255, 255, 255, 0.16);
+      --k-chrome-shadow: 0 16px 34px -6px rgba(0, 0, 0, 0.55), inset 0 1.25px 0.75px rgba(255, 255, 255, 0.24);
+      --k-lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --k-lens-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0.75px rgba(255, 255, 255, 0.30);
+      --k-input: #222838;
+      --k-chip: #222838;
+      --k-ink-1: #F4F7FC;
+      --k-ink-2: #98A3B8;
+      --k-ink-3: #6E7A91;
+      --k-accent: #74B5FF;
+      --k-on-accent: #0B0E14;
+      --k-accent-bg: #192C44;
+      --k-outline: rgba(255, 255, 255, 0.075);
+      --k-hairline: rgba(255, 255, 255, 0.065);
+      --k-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+      --k-fab-bg: linear-gradient(180deg, #74B5FF 0%, #2D80E0 100%);
+      --k-fab-shadow: 0 12px 26px -4px rgba(45, 128, 224, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.50);
+      --k-privacy-bg: linear-gradient(155deg, #142230 0%, #122428 100%);
+      --k-privacy-border: rgba(94, 212, 200, 0.24);
+      --k-privacy-pill: rgba(255, 255, 255, 0.055);
+      --k-privacy-ink: #5ED4C8;
+      --k-urgent: #FF8A80;
+      --k-urgent-bg: #3A1E24;
+      --k-track: rgba(255, 255, 255, 0.065);
+    }
+
+    .k-card {
+      background: var(--k-surface);
+      border: 1px solid var(--k-outline);
+      box-shadow: var(--k-shadow);
+    }
+
+    .k-accent-surface {
+      background: var(--k-fab-bg);
+      color: var(--k-on-accent);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: var(--k-fab-shadow);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, color 0.2s ease;
+    }
+    .k-accent-surface:active:not(:disabled) { transform: scale(0.96); }
+    .k-accent-surface:disabled, .k-accent-surface[aria-disabled="true"] {
+      opacity: 0.5;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      cursor: not-allowed;
+    }
+    .k-divide > * + * {
+      border-top: 1px solid var(--k-hairline);
+    }
+    .k-chrome-pill {
+      background: var(--k-chrome);
+      border: 1px solid var(--k-chrome-border);
+      box-shadow: var(--k-chrome-shadow);
+    }
+    .k-lens {
+      background: var(--k-lens-bg);
+      box-shadow: var(--k-lens-shadow);
+      transition: transform 0.35s cubic-bezier(0.32, 1.18, 0.45, 1);
+    }
+
+    @keyframes kAurora {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .k-aurora {
+      background: linear-gradient(125deg, #005FB1 0%, #1976D2 28%, #6E5676 68%, #26789A 100%);
+      background-size: 240% 240%;
+      animation: kAurora 12s ease-in-out infinite;
+      border: 1px solid rgba(255, 255, 255, 0.30);
+    }
+
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- Sticky Storybook Top Header -->
+    <header class="sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <img id="brand-logo" class="w-7 h-7 rounded-full object-contain block" alt="Alkaa" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="kuvio-font-display text-base font-bold tracking-tight text-[var(--foreground)]">Kuvio Design System</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">v1.5</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Alkaa Component Library &amp; Visual Token Reference</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Section Quick Links -->
+        <nav class="hidden md:flex items-center gap-1 text-xs">
+          <a href="#sec-colors" class="px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition">Colors</a>
+          <a href="#sec-type" class="px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition">Typography</a>
+          <a href="#sec-shapes" class="px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition">Shapes</a>
+          <a href="#sec-icons" class="px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition">Icons</a>
+          <a href="#sec-surfaces" class="px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition">Surfaces</a>
+          <a href="#sec-components" class="px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition">Components</a>
+        </nav>
+
+        <!-- Specimen Theme Switch -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+          <button id="sb-light" onclick="setSpecimenTheme('light')" class="px-3 py-1 rounded-lg font-medium cursor-pointer transition-colors">Light</button>
+          <button id="sb-dark" onclick="setSpecimenTheme('dark')" class="px-3 py-1 rounded-lg font-medium cursor-pointer transition-colors">Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Copy Toast -->
+    <div id="copy-toast" class="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-full bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+      Copied!
+    </div>
+
+    <!-- Hero Intro Banner -->
+    <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          <span>Finnish: <strong class="text-[var(--foreground)]">Kuvio</strong> = pattern, figure, design</span>
+        </div>
+        <h2 class="kuvio-font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">
+          One visual language for Phone, Foldable &amp; Desktop.
+        </h2>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Kuvio pairs Alkaa&rsquo;s calm, local-first philosophy with concentric geometry, iOS 26/27-inspired floating navigation chrome, and open-source typography (<code class="text-[var(--foreground)]">Plus Jakarta Sans</code> + <code class="text-[var(--foreground)]">Inter</code>) tailored for Kotlin &amp; Compose Multiplatform.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 shrink-0 w-full md:w-auto text-xs">
+        <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+          <p class="font-bold text-lg tabular-nums text-[var(--foreground)]">3</p>
+          <p class="text-[var(--muted-foreground)]">Size Classes</p>
+        </div>
+        <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+          <p class="font-bold text-lg tabular-nums text-[var(--foreground)]">8 + 1</p>
+          <p class="text-[var(--muted-foreground)]">Category Colors</p>
+        </div>
+        <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+          <p class="font-bold text-lg tabular-nums text-[var(--foreground)]">16 + 1</p>
+          <p class="text-[var(--muted-foreground)]">Category Icons</p>
+        </div>
+        <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+          <p class="font-bold text-lg tabular-nums text-[var(--foreground)]">OFL</p>
+          <p class="text-[var(--muted-foreground)]">Open Fonts</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         1. COLORS & CATEGORY PALETTE
+         ========================================= -->
+    <section id="sec-colors" class="space-y-4 scroll-mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">01 · Foundations</p>
+          <h2 class="kuvio-font-display text-xl font-bold tracking-tight">Color Tokens &amp; Category Palette</h2>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">Click any swatch to copy its hex value</p>
+      </div>
+
+      <!-- Semantic Tokens Grid -->
+      <div class="kuvio-stage rounded-3xl p-5 sm:p-6 border border-[var(--border)]" data-theme="light" style="background: var(--k-canvas-bg);">
+        <p class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--k-ink-3);">Semantic Tokens (Active Theme)</p>
+        <div id="semantic-swatches" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+        <p class="text-xs font-semibold uppercase tracking-wider mt-6 mb-3" style="color: var(--k-ink-3);">Category Palette (8 User Colors + System No Category)</p>
+        <div id="category-swatches" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         2. TYPOGRAPHY
+         ========================================= -->
+    <section id="sec-type" class="space-y-4 scroll-mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">02 · Foundations</p>
+          <h2 class="kuvio-font-display text-xl font-bold tracking-tight">Typography — Plus Jakarta Sans &amp; Inter</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">SIL OFL 1.1 · KMP composeResources/font</span>
+      </div>
+
+      <div class="kuvio-stage rounded-3xl p-5 sm:p-6 border border-[var(--border)]" data-theme="light" style="background: var(--k-canvas-bg);">
+        <div id="type-ramp" class="k-card k-divide rounded-[22px] overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         3. SPACING & CONCENTRIC RADII
+         ========================================= -->
+    <section id="sec-shapes" class="space-y-4 scroll-mt-20">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">03 · Geometry</p>
+        <h2 class="kuvio-font-display text-xl font-bold tracking-tight">Spacing Scale &amp; Concentric Corner Radii</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 4dp Spacing Scale -->
+        <div class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">4dp Base Spacing Scale</h3>
+          <div id="spacing-bars" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Concentric Radius Visualizer -->
+        <div class="kuvio-stage rounded-3xl p-6 border border-[var(--border)] flex flex-col justify-between gap-4" data-theme="light" style="background: var(--k-canvas-bg);">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold" style="color: var(--k-ink-1);">Concentric Formula: R<sub>inner</sub> = R<sub>outer</sub> &minus; padding</h3>
+            <span class="text-xs font-mono font-semibold" style="color: var(--k-accent);">24dp &minus; 8dp = 16dp</span>
+          </div>
+
+          <!-- Live Concentric Diagram -->
+          <div class="flex items-center justify-center py-3">
+            <div class="k-card rounded-[24px] p-2 w-64" style="border: 1.5px dashed var(--k-accent);">
+              <div class="rounded-[16px] p-4 space-y-2" style="background: rgba(66, 165, 245, 0.16); border: 1.5px solid #42A5F5;">
+                <div class="flex items-center justify-between">
+                  <span class="w-8 h-8 rounded-[10px] flex items-center justify-center text-xs font-bold" style="background: rgba(66, 165, 245, 0.24); color: #42A5F5;">10</span>
+                  <span class="text-xs font-mono font-semibold" style="color: var(--k-ink-2);">Inner: 16dp</span>
+                </div>
+                <p class="text-xs" style="color: var(--k-ink-2);">Outer card: <strong>24dp</strong> · Padding: <strong>8dp</strong></p>
+              </div>
+              <p class="text-center text-xs font-semibold pt-2 pb-1" style="color: var(--k-ink-1);">Category Card Anatomy</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="k-card rounded-[28px] py-2 px-2"><span class="font-semibold" style="color: var(--k-ink-1);">28dp</span><p style="color: var(--k-ink-3);">Sheets &amp; Hero</p></div>
+            <div class="k-card rounded-[20px] py-2 px-2"><span class="font-semibold" style="color: var(--k-ink-1);">20–24dp</span><p style="color: var(--k-ink-3);">Cards</p></div>
+            <div class="k-card rounded-full py-2 px-2"><span class="font-semibold" style="color: var(--k-ink-1);">9999dp</span><p style="color: var(--k-ink-3);">Nav &amp; Chips</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         4. ICONOGRAPHY (16 + 1 REGISTRY)
+         ========================================= -->
+    <section id="sec-icons" class="space-y-4 scroll-mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">04 · Iconography</p>
+          <h2 class="kuvio-font-display text-xl font-bold tracking-tight">Curated Category Icon Registry (2dp Outlined)</h2>
+        </div>
+        <!-- Live Tint Preview Swatches -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs text-[var(--muted-foreground)] mr-1">Tint:</span>
+          <div id="icon-tint-picker" class="flex items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="kuvio-stage rounded-3xl p-5 sm:p-6 border border-[var(--border)]" data-theme="light" style="background: var(--k-canvas-bg);">
+        <div id="icon-grid" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         5. SCREEN SURFACES & SCAFFOLDS
+         ========================================= -->
+    <section id="sec-surfaces" class="space-y-4 scroll-mt-20">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">05 · Screen Surfaces &amp; Scaffolds</p>
+        <h2 class="kuvio-font-display text-xl font-bold tracking-tight">KuvioScaffold &amp; KuvioCanvasSurface</h2>
+      </div>
+
+      <div class="kuvio-stage rounded-3xl p-5 sm:p-6 border border-[var(--border)] space-y-8" data-theme="light" style="background: var(--k-canvas-bg);">
+
+        <!-- 3 Surface Variants Comparison -->
+        <div class="space-y-3">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--k-ink-3);">Canvas Surface Variants (KuvioCanvasStyle)</h3>
+            <p class="text-xs mt-1" style="color: var(--k-ink-2);">Full-bleed edge-to-edge backdrops drawn via GPU radial/vertical gradients (<code>Modifier.drawBehind</code>) behind status &amp; navigation bars.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Variant 1: Plain -->
+            <div class="k-card rounded-[24px] p-4 space-y-3">
+              <div class="relative h-[168px] rounded-[16px] overflow-hidden border p-4 flex flex-col justify-between" style="background: var(--k-canvas); border-color: var(--k-outline);">
+                <div class="flex items-center justify-between text-[12px] font-semibold" style="color: var(--k-ink-3);">
+                  <span>9:41</span>
+                  <span class="px-2 py-0.5 rounded-full text-[12px]" style="background: var(--k-chip); color: var(--k-ink-2);">0 orbs</span>
+                </div>
+                <div class="space-y-2">
+                  <div class="k-card rounded-[12px] p-2.5 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full border-2" style="border-color: var(--k-ink-3);"></span>
+                    <span class="h-2 w-24 rounded-full" style="background: var(--k-chip);"></span>
+                  </div>
+                  <div class="k-card rounded-[12px] p-2.5 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full border-2" style="border-color: var(--k-ink-3);"></span>
+                    <span class="h-2 w-16 rounded-full" style="background: var(--k-chip);"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <code class="text-[13px] font-bold" style="color: var(--k-ink-1);">KuvioCanvasStyle.Plain</code>
+                  <span class="text-[12px]" style="color: var(--k-ink-3);">Solid</span>
+                </div>
+                <p class="text-xs leading-relaxed" style="color: var(--k-ink-2);">Flat <code>background</code> for long-form utility views (Licenses, Privacy Policy) and high-contrast fallbacks.</p>
+              </div>
+            </div>
+
+            <!-- Variant 2: Ambient -->
+            <div class="k-card rounded-[24px] p-4 space-y-3">
+              <div class="relative h-[168px] rounded-[16px] overflow-hidden border p-4 flex flex-col justify-between" style="background: var(--k-ambient-bg); border-color: var(--k-outline);">
+                <div class="flex items-center justify-between text-[12px] font-semibold relative z-10" style="color: var(--k-ink-3);">
+                  <span>9:41</span>
+                  <span class="px-2 py-0.5 rounded-full text-[12px]" style="background: var(--k-surface); color: var(--k-accent);">3 brand orbs</span>
+                </div>
+                <div class="space-y-2 relative z-10">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="k-card rounded-[12px] p-2 h-11 flex items-center gap-1.5">
+                      <span class="w-5 h-5 rounded-[6px]" style="background: rgba(66,165,245,0.22);"></span>
+                      <span class="h-2 w-10 rounded-full" style="background: var(--k-chip);"></span>
+                    </div>
+                    <div class="k-card rounded-[12px] p-2 h-11 flex items-center gap-1.5">
+                      <span class="w-5 h-5 rounded-[6px]" style="background: rgba(126,87,194,0.22);"></span>
+                      <span class="h-2 w-10 rounded-full" style="background: var(--k-chip);"></span>
+                    </div>
+                  </div>
+                  <div class="k-card rounded-[12px] p-2.5 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full border-2" style="border-color: #42A5F5;"></span>
+                    <span class="h-2 w-24 rounded-full" style="background: var(--k-chip);"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <code class="text-[13px] font-bold" style="color: var(--k-ink-1);">KuvioCanvasStyle.Ambient</code>
+                  <span class="text-[12px] font-semibold" style="color: var(--k-accent);">Default</span>
+                </div>
+                <p class="text-xs leading-relaxed" style="color: var(--k-ink-2);">3 edge-anchored brand orbs (Blue, Purple, Teal) used on Home, All Categories, Search, Settings &amp; About.</p>
+              </div>
+            </div>
+
+            <!-- Variant 3: Tinted -->
+            <div class="k-card rounded-[24px] p-4 space-y-3">
+              <div class="relative h-[168px] rounded-[16px] overflow-hidden border p-4 flex flex-col justify-between" style="background: var(--k-ambient-bg); border-color: var(--k-outline);">
+                <div id="surf-card-tint-overlay" class="pointer-events-none absolute top-0 inset-x-0 h-[120px] transition-all duration-300"></div>
+                <div class="flex items-center justify-between text-[12px] font-semibold relative z-10" style="color: var(--k-ink-3);">
+                  <span>9:41</span>
+                  <span class="px-2 py-0.5 rounded-full text-[12px]" style="background: var(--k-surface); color: #7E57C2;">Accent wash</span>
+                </div>
+                <div class="space-y-2 relative z-10">
+                  <div class="k-card rounded-[14px] p-2.5 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-[8px] shrink-0" style="background: rgba(126,87,194,0.20);"></span>
+                    <div class="flex-1 space-y-1.5">
+                      <span class="block h-2 w-16 rounded-full" style="background: var(--k-ink-2); opacity: 0.45;"></span>
+                      <span class="block h-1.5 w-full rounded-full" style="background: rgba(126,87,194,0.45);"></span>
+                    </div>
+                  </div>
+                  <div class="k-card rounded-[12px] p-2.5 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full border-2" style="border-color: #7E57C2;"></span>
+                    <span class="h-2 w-20 rounded-full" style="background: var(--k-chip);"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <code class="text-[13px] font-bold" style="color: var(--k-ink-1);">KuvioCanvasStyle.Tinted</code>
+                  <span class="text-[12px]" style="color: var(--k-ink-3);">Contextual</span>
+                </div>
+                <p class="text-xs leading-relaxed" style="color: var(--k-ink-2);">Layers a <code>224dp</code> top radial spotlight in the active category color on Category (<code>Strong</code>) &amp; Task Detail (<code>Subtle</code>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive KuvioScaffold & KuvioCanvasSurface Playground -->
+        <div class="pt-6 border-t grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" style="border-color: var(--k-hairline);">
+          <!-- Live Interactive Mini Device Canvas -->
+          <div class="lg:col-span-5 flex flex-col items-center gap-3">
+            <div id="surf-pg-frame" class="relative w-full max-w-[300px] h-[380px] rounded-[28px] overflow-hidden border shadow-sm flex flex-col justify-between transition-all duration-300" style="border-color: var(--k-outline);">
+              <!-- Top Contextual Accent Spotlight Layer -->
+              <div id="surf-pg-spotlight" class="pointer-events-none absolute top-0 inset-x-0 h-[180px] transition-all duration-300 z-0"></div>
+
+              <!-- Mini Top Status + Header -->
+              <div class="relative z-10 px-5 pt-4 space-y-3">
+                <div class="flex items-center justify-between text-[12px] font-semibold tabular-nums" style="color: var(--k-ink-2);">
+                  <span>9:41</span>
+                  <span id="surf-pg-badge" class="px-2 py-0.5 rounded-full text-[12px] font-semibold" style="background: var(--k-surface); color: var(--k-accent);">Ambient</span>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <div>
+                    <p id="surf-pg-eyebrow" class="text-[12px] font-semibold uppercase tracking-[0.06em]" style="color: var(--k-ink-3);">Screen Surface</p>
+                    <p id="surf-pg-title" class="kuvio-font-display text-[20px] font-bold leading-tight" style="color: var(--k-ink-1);">Home Canvas</p>
+                  </div>
+                  <span id="surf-pg-dot" class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 transition-colors duration-300" style="background: var(--k-accent-bg); color: var(--k-accent);">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a1 1 0 011 1v16l-8-4-8 4V5a1 1 0 011-1z"/></svg>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Sample Foreground Cards Sitting on Canvas -->
+              <div class="relative z-10 px-5 space-y-2.5 flex-1 mt-4 overflow-hidden">
+                <div class="k-card rounded-[20px] p-3.5 flex items-center gap-3">
+                  <span id="surf-pg-ring-1" class="w-5 h-5 rounded-full border-2 shrink-0 transition-colors duration-300"></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-semibold truncate" style="color: var(--k-ink-1);">Design system review</p>
+                    <p class="text-[12px] truncate" style="color: var(--k-ink-2);">Verify scaffold gradients</p>
+                  </div>
+                </div>
+                <div class="k-card rounded-[20px] p-3.5 flex items-center gap-3">
+                  <span id="surf-pg-ring-2" class="w-5 h-5 rounded-full border-2 shrink-0 transition-colors duration-300"></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-semibold truncate" style="color: var(--k-ink-1);">Test dark mode tokens</p>
+                    <p class="text-[12px] truncate" style="color: var(--k-ink-2);">Check 25% spotlight alpha</p>
+                  </div>
+                </div>
+                <div class="k-card rounded-[20px] p-3.5 flex items-center gap-3 opacity-85">
+                  <span id="surf-pg-ring-3" class="w-5 h-5 rounded-full border-2 shrink-0 transition-colors duration-300"></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-semibold truncate" style="color: var(--k-ink-1);">Ship Compose module</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional 112dp Bottom Scroll Scrim + Floating Compact Chrome -->
+              <div id="surf-pg-scrim" class="pointer-events-none absolute bottom-0 inset-x-0 h-[112px] z-20 transition-opacity duration-300" style="background: var(--k-bottom-scrim);"></div>
+              <div id="surf-pg-chrome" class="relative z-30 px-4 pb-4 pt-2 flex items-center gap-2 transition-opacity duration-300">
+                <div class="k-chrome-pill flex-1 h-[44px] rounded-full px-4 flex items-center justify-around">
+                  <span class="w-4 h-4 rounded-full" style="background: var(--k-accent);"></span>
+                  <span class="w-4 h-4 rounded-full opacity-35" style="background: var(--k-ink-2);"></span>
+                  <span class="w-4 h-4 rounded-full opacity-35" style="background: var(--k-ink-2);"></span>
+                </div>
+                <div class="k-accent-surface w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-center" style="color: var(--k-ink-3);">Live <code>KuvioScaffold</code> preview · Toggle Light/Dark above</p>
+          </div>
+
+          <!-- Interactive Controls + Layer Spec + Compose Signature -->
+          <div class="lg:col-span-7 k-card rounded-[24px] p-5 space-y-5">
+            <div class="flex items-center justify-between">
+              <p class="text-[13px] font-bold" style="color: var(--k-ink-1);">Interactive <code>KuvioScaffold</code> Surface Playground</p>
+              <span class="text-[12px] font-mono" style="color: var(--k-ink-3);">300ms cross-fade</span>
+            </div>
+
+            <!-- Controls -->
+            <div class="space-y-3 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-semibold mr-1" style="color: var(--k-ink-3);">Canvas Style:</span>
+                <button data-surf-style="plain" onclick="surfState.style='plain'; renderSurfacePlayground();" class="surf-style-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer transition">Plain</button>
+                <button data-surf-style="ambient" onclick="surfState.style='ambient'; renderSurfacePlayground();" class="surf-style-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer transition">Ambient</button>
+                <button data-surf-style="tintedStrong" onclick="surfState.style='tintedStrong'; renderSurfacePlayground();" class="surf-style-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer transition">Tinted · Strong</button>
+                <button data-surf-style="tintedSubtle" onclick="surfState.style='tintedSubtle'; renderSurfacePlayground();" class="surf-style-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer transition">Tinted · Subtle</button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold" style="color: var(--k-ink-3);">Category Accent:</span>
+                <div id="surf-color-picker" class="flex flex-wrap items-center gap-1.5"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="surf-scrim-btn" onclick="surfState.scrim = !surfState.scrim; renderSurfacePlayground();" class="px-3 py-1.5 rounded-full font-semibold cursor-pointer transition"></button>
+              </div>
+            </div>
+
+            <!-- Active Layer Breakdown -->
+            <div id="surf-layer-spec" class="rounded-[16px] p-4 space-y-2 text-xs" style="background: var(--k-input); color: var(--k-ink-2);"></div>
+
+            <!-- Live Kotlin Compose Signature -->
+            <pre id="surf-code-out" class="rounded-[16px] p-4 text-[12px] font-mono leading-relaxed overflow-x-auto no-scrollbar" style="background: var(--k-input); color: var(--k-ink-2);"></pre>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================
+         6. INTERACTIVE COMPONENT GALLERY
+         ========================================= -->
+    <section id="sec-components" class="space-y-4 scroll-mt-20">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">06 · Component Library</p>
+        <h2 class="kuvio-font-display text-xl font-bold tracking-tight">Interactive Component Gallery</h2>
+      </div>
+
+      <div class="kuvio-stage rounded-3xl p-5 sm:p-6 border border-[var(--border)] space-y-8" data-theme="light" style="background: var(--k-canvas-bg);">
+
+        <!-- A. Navigation Chrome -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--k-ink-3);">Navigation Chrome — Floating Pill, Nav Rail &amp; Back Pill</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Compact Bottom Bar + Detached FAB -->
+            <div class="lg:col-span-6 space-y-3">
+              <div class="flex items-center gap-3 max-w-[360px]">
+                <div class="k-chrome-pill flex-1 h-[60px] p-1 rounded-full grid grid-cols-3 items-center relative">
+                  <div id="demo-pill-lens" class="k-lens absolute top-1 bottom-1 left-1 rounded-full" style="width: calc((100% - 8px) / 3); transform: translateX(0%);"></div>
+                  <button onclick="setDemoPill(0)" data-dp="0" class="dp-btn relative z-10 h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg>
+                    <span class="text-[12px] font-semibold leading-none">Home</span>
+                  </button>
+                  <button onclick="setDemoPill(1)" data-dp="1" class="dp-btn relative z-10 h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+                    <span class="text-[12px] font-medium leading-none">Search</span>
+                  </button>
+                  <button onclick="setDemoPill(2)" data-dp="2" class="dp-btn relative z-10 h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                    <span class="text-[12px] font-medium leading-none">Settings</span>
+                  </button>
+                </div>
+                <button aria-label="Add Task" class="k-accent-surface w-[64px] h-[64px] rounded-full flex items-center justify-center shrink-0 cursor-pointer">
+                  <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+              <p class="text-xs" style="color: var(--k-ink-3);"><code>KuvioBottomNavBar</code> + detached <code>KuvioFab</code> (Compact · Click tabs to test lens)</p>
+
+              <!-- Back Pill + Toast -->
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button class="k-chrome-pill rounded-full pl-2.5 pr-3.5 py-2 inline-flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer" style="color: var(--k-ink-1);">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 5L7.5 10l5 5"/></svg>
+                  Home
+                </button>
+                <div class="k-chrome-pill rounded-full px-4 py-2 inline-flex items-center gap-3.5 text-[13px] font-medium" style="color: var(--k-ink-1);">
+                  <span>Task completed</span>
+                  <span class="font-bold" style="color: var(--k-accent);">Undo</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Medium Vertical Rail (32dp outer - 8dp padding = 24dp inner lens) -->
+            <div class="lg:col-span-6 flex items-center gap-6">
+              <div class="k-chrome-pill w-[88px] p-2 rounded-[32px] flex flex-col gap-1.5 relative">
+                <div id="demo-rail-lens" class="k-lens absolute left-2 right-2 top-2 h-[54px] rounded-[24px]" style="transform: translateY(0px);"></div>
+                <button onclick="setDemoRail(0)" data-dr="0" class="dr-btn relative z-10 h-[54px] flex flex-col items-center justify-center gap-1 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg>
+                  <span class="text-[12px] font-semibold leading-none">Home</span>
+                </button>
+                <button onclick="setDemoRail(1)" data-dr="1" class="dr-btn relative z-10 h-[54px] flex flex-col items-center justify-center gap-1 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+                  <span class="text-[12px] font-medium leading-none">Categories</span>
+                </button>
+                <button onclick="setDemoRail(2)" data-dr="2" class="dr-btn relative z-10 h-[54px] flex flex-col items-center justify-center gap-1 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+                  <span class="text-[12px] font-medium leading-none">Search</span>
+                </button>
+                <button onclick="setDemoRail(3)" data-dr="3" class="dr-btn relative z-10 h-[54px] flex flex-col items-center justify-center gap-1 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                  <span class="text-[12px] font-medium leading-none">Settings</span>
+                </button>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <p class="font-semibold" style="color: var(--k-ink-1);"><code>KuvioNavRail</code> (Medium · 600–839dp)</p>
+                <p style="color: var(--k-ink-2);">4 top-level destinations with vertical spring-sliding selection lens. Logo stays in the Home header (never duplicated here).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- A2. Primary Accent Actions (KuvioButton & KuvioFab) -->
+        <div class="space-y-3 pt-4 border-t" style="border-color: var(--k-hairline);">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--k-ink-3);">Primary Accent Actions — KuvioButton &amp; KuvioFab</h3>
+            <p class="text-xs mt-1" style="color: var(--k-ink-2);">Uses <code>kuvioAccentSurface</code> (vertical gradient <code>primaryGradientStart → primaryGradientEnd</code> + <code>White 50%</code> top rim) and <code>onPrimary</code> ink (<code>#FFFFFF</code> Light / <code>#0B0E14</code> Dark).</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <!-- KuvioButton States -->
+            <div class="md:col-span-7 k-card rounded-[24px] p-5 flex flex-wrap items-center gap-4">
+              <button type="button" class="k-accent-surface min-h-[48px] px-4 py-3 rounded-[16px] inline-flex items-center justify-center gap-2 text-[14px] font-semibold cursor-pointer min-w-[144px]">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add Task
+              </button>
+              <button type="button" class="k-accent-surface min-h-[48px] px-4 py-3 rounded-[16px] inline-flex items-center justify-center gap-2 text-[14px] font-semibold cursor-pointer min-w-[120px]">
+                Save
+              </button>
+              <button type="button" disabled class="k-accent-surface min-h-[48px] px-4 py-3 rounded-[16px] inline-flex items-center justify-center gap-2 text-[14px] font-semibold min-w-[144px]">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Disabled
+              </button>
+            </div>
+
+            <!-- Standalone KuvioFab -->
+            <div class="md:col-span-5 k-card rounded-[24px] p-5 flex items-center gap-5">
+              <button type="button" aria-label="Add" class="k-accent-surface w-[64px] h-[64px] rounded-full flex items-center justify-center shrink-0 cursor-pointer">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <div class="space-y-1 text-xs">
+                <p class="font-semibold" style="color: var(--k-ink-1);"><code>KuvioFab</code> (<code>64dp</code> · <code>32dp</code> icon)</p>
+                <p style="color: var(--k-ink-2);">Flips foreground automatically from <code>#FFFFFF</code> in Light mode to <code>#0B0E14</code> in Dark mode for WCAG AAA contrast.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Category & Task Cards (All States) -->
+        <div class="space-y-3 pt-4 border-t" style="border-color: var(--k-hairline);">
+          <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--k-ink-3);">Cards — Category Bento, Hero Progress &amp; Task States</h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left: Category Cards + Hero + All Categories Bar -->
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <!-- User Category Card (24dp outer - 8dp padding = 16dp inner bay) -->
+                <div class="k-card rounded-[24px] p-2 pb-3 flex flex-col">
+                  <div class="rounded-[16px] px-3 py-3 min-h-[68px] flex flex-col justify-between" style="background: linear-gradient(155deg, rgba(66, 165, 245, 0.22), rgba(66, 165, 245, 0.08));">
+                    <div class="flex items-start justify-between">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center" style="background: rgba(66, 165, 245, 0.22); color: #42A5F5;">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 12h18"/></svg>
+                      </span>
+                      <span class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--k-ink-1);">4</span>
+                    </div>
+                    <p class="text-[12px] font-medium mt-2" style="color: var(--k-ink-2);">2 due today</p>
+                  </div>
+                  <div class="pt-2 flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#42A5F5]"></span>
+                    <span class="text-[13px] font-semibold" style="color: var(--k-ink-1);">Work</span>
+                  </div>
+                </div>
+
+                <!-- No Category System Card (Dashed Bay) -->
+                <div class="k-card rounded-[24px] p-2 pb-3 flex flex-col">
+                  <div class="rounded-[16px] px-3 py-3 min-h-[68px] flex flex-col justify-between" style="background: rgba(100, 116, 139, 0.10); border: 1.5px dashed rgba(100, 116, 139, 0.38);">
+                    <div class="flex items-start justify-between">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center" style="background: rgba(100, 116, 139, 0.20); color: #64748B;">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5.4 6.5l-1.4 6.5v5a2 2 0 002 2h12a2 2 0 002-2v-5l-1.4-6.5A2 2 0 0016.6 5H7.4a2 2 0 00-2 1.5z"/></svg>
+                      </span>
+                      <span class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--k-ink-1);">2</span>
+                    </div>
+                    <p class="text-[12px] font-medium mt-2" style="color: var(--k-ink-2);">2 open</p>
+                  </div>
+                  <div class="pt-2 flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#64748B] opacity-70"></span>
+                    <span class="text-[13px] font-semibold" style="color: var(--k-ink-1);">No Category</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Category Hero Card (With Progress Bar) -->
+              <div class="k-card rounded-[24px] p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-12 h-12 rounded-[14px] flex items-center justify-center" style="background: rgba(126, 87, 194, 0.20); color: #7E57C2;">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.2 6.8 19l1-5.8-4.3-4.1 5.9-.8L12 3z"/></svg>
+                  </span>
+                  <div>
+                    <p class="kuvio-font-display text-[20px] font-bold leading-tight" style="color: var(--k-ink-1);">Personal</p>
+                    <p class="text-[12.5px] tabular-nums" style="color: var(--k-ink-2);">2 open · 3 completed (60%)</p>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--k-track);">
+                  <div class="h-full rounded-full" style="width: 60%; background: #7E57C2;"></div>
+                </div>
+              </div>
+
+              <!-- All Categories Bar (Surface-Matched Cutout Rings on Overlapping Dots) -->
+              <div class="k-card rounded-[20px] px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="flex items-center -space-x-1.5">
+                    <span class="w-4 h-4 rounded-full" style="background: #26A69A; box-shadow: 0 0 0 2px var(--k-surface);"></span>
+                    <span class="w-4 h-4 rounded-full" style="background: #FF7043; box-shadow: 0 0 0 2px var(--k-surface);"></span>
+                    <span class="w-4 h-4 rounded-full" style="background: #EC407A; box-shadow: 0 0 0 2px var(--k-surface);"></span>
+                  </div>
+                  <span class="text-[13px] font-medium tabular-nums" style="color: var(--k-ink-2);">+3 more</span>
+                </div>
+                <div class="flex items-center gap-1 text-[13.5px] font-semibold" style="color: var(--k-accent);">
+                  <span>All categories</span>
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: 4 TaskCard States -->
+            <div class="space-y-3">
+              <!-- State 1: Urgent + Repeat -->
+              <div class="k-card rounded-[20px] p-4 flex items-start gap-3">
+                <span class="mt-0.5 w-[22px] h-[22px] rounded-full border-2 shrink-0" style="border-color: #42A5F5; background: rgba(66,165,245,0.10);"></span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Finalize Kuvio design tokens</p>
+                    <span class="shrink-0 text-[12px] font-semibold tabular-nums px-2 py-0.5 rounded-full" style="background: var(--k-urgent-bg); color: var(--k-urgent);">14:00</span>
+                  </div>
+                  <p class="text-[12.5px] truncate mt-0.5" style="color: var(--k-ink-2);">Default · Urgent due pill + Weekly repeat</p>
+                  <div class="flex items-center gap-2 mt-2">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-2 py-0.5 rounded-full" style="background: rgba(66,165,245,0.15); color: #42A5F5;">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#42A5F5]"></span>Work
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[12px] font-medium" style="color: var(--k-ink-3);">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l2 2-2 2"/><path d="M4 10V8.5a2 2 0 012-2h10.5"/><path d="M5.5 15.5l-2-2 2-2"/><path d="M16 10v1.5a2 2 0 01-2 2H3.5"/></svg>
+                      Weekly
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- State 2: Dateless + Uncategorized -->
+              <div class="k-card rounded-[20px] p-4 flex items-start gap-3">
+                <span class="mt-0.5 w-[22px] h-[22px] rounded-full border-2 border-dashed shrink-0" style="border-color: #64748B; background: rgba(100,116,139,0.08);"></span>
+                <div class="flex-1 min-w-0">
+                  <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Compare mechanical keyboard switches</p>
+                  <p class="text-[12.5px] truncate mt-0.5" style="color: var(--k-ink-2);">Dateless + No Category (no empty date badge)</p>
+                </div>
+              </div>
+
+              <!-- State 3: Selected (Expanded 2-Pane) -->
+              <div class="k-card rounded-[20px] p-3.5 flex items-start gap-3" style="border-color: var(--k-accent); box-shadow: 0 0 0 2px var(--k-accent-bg), var(--k-shadow);">
+                <span class="mt-0.5 w-[22px] h-[22px] rounded-full border-2 shrink-0" style="border-color: #9CCC65; background: rgba(156,204,101,0.10);"></span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="text-[14.5px] font-semibold truncate" style="color: var(--k-ink-1);">Pick up oat milk &amp; espresso beans</p>
+                    <span class="shrink-0 text-[12px] font-semibold tabular-nums px-2 py-0.5 rounded-full" style="background: var(--k-chip); color: var(--k-ink-2);">18:30</span>
+                  </div>
+                  <p class="text-[12.5px] mt-0.5" style="color: var(--k-accent);">Selected state (Expanded 2-pane inspector)</p>
+                </div>
+              </div>
+
+              <!-- State 4: Completed -->
+              <div class="k-card rounded-[18px] px-3.5 py-2.5 flex items-center gap-3 opacity-65">
+                <span class="w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center text-white bg-[#26A69A]">
+                  <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                </span>
+                <span class="text-[14px] line-through truncate" style="color: var(--k-ink-2);">Completed task state</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C. Inputs, Modals & Privacy Components -->
+        <div class="space-y-4 pt-6 border-t" style="border-color: var(--k-hairline);">
+          <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--k-ink-3);">Inputs, Modal Header &amp; Privacy Highlight</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <!-- KuvioModal Specimen (Generous 24dp padding + 20dp section rhythm + crisp SVG icons) -->
+            <div class="k-card rounded-[28px] p-6 space-y-6">
+              <!-- Modal Header Anatomy (No Drag Handle!) -->
+              <div class="grid grid-cols-[32px_1fr_32px] items-center">
+                <span></span>
+                <p class="kuvio-font-display text-center text-[16px] font-semibold" style="color: var(--k-ink-1);">KuvioModal</p>
+                <span class="k-chrome-pill w-8 h-8 rounded-full flex items-center justify-center" style="color: var(--k-ink-2);">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
+                </span>
+              </div>
+
+              <!-- Alarm & Recurring Grouped Control (Actual 2dp SVG Icons) -->
+              <div class="space-y-2">
+                <p class="text-[12px] font-semibold uppercase tracking-[0.05em] px-1" style="color: var(--k-ink-3);">Schedule</p>
+                <div class="rounded-[16px] overflow-hidden border k-divide" style="background: var(--k-input); border-color: var(--k-hairline);">
+                  <div class="px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--k-accent-bg); color: var(--k-accent);">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3L2 6M22 6l-3-3"/>
+                        </svg>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-[12px] font-medium" style="color: var(--k-ink-3);">Alarm</p>
+                        <p class="text-[14px] font-semibold tabular-nums truncate" style="color: var(--k-accent);">Thu, Dec 10 · 14:00</p>
+                      </div>
+                    </div>
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="background: var(--k-chip); color: var(--k-ink-2);">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                    </span>
+                  </div>
+
+                  <div class="px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--k-accent-bg); color: var(--k-accent);">
+                        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M14.5 4.5l2 2-2 2"/><path d="M4 10V8.5a2 2 0 012-2h10.5"/>
+                          <path d="M5.5 15.5l-2-2 2-2"/><path d="M16 10v1.5a2 2 0 01-2 2H3.5"/>
+                        </svg>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-[12px] font-medium" style="color: var(--k-ink-3);">Recurring</p>
+                        <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Every week</p>
+                      </div>
+                    </div>
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--k-ink-3);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l5 5-5 5"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive CategoryColorPicker (Spacious Padding & Separation) -->
+              <div class="space-y-3">
+                <p class="text-[12px] font-semibold uppercase tracking-[0.05em] px-1" style="color: var(--k-ink-3);">Category Color</p>
+                <div id="demo-color-picker" class="flex items-center justify-between gap-2 px-1 py-2"></div>
+              </div>
+
+              <!-- Color-Animated Save CTA -->
+              <div class="pt-1">
+                <button id="demo-save-cta" class="w-full py-3.5 rounded-[16px] text-[14px] font-semibold text-white transition-colors duration-200 cursor-pointer" style="background: #7E57C2;">
+                  Save Category
+                </button>
+              </div>
+            </div>
+
+            <!-- Privacy Card + Aurora Mini Banner -->
+            <div class="space-y-4">
+              <div class="rounded-[20px] p-5 space-y-4" style="background: var(--k-privacy-bg); border: 1px solid var(--k-privacy-border);">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-[10px] flex items-center justify-center" style="background: rgba(38,166,154,0.18); color: var(--k-privacy-ink);">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12.2l2 2 4-4.2"/></svg>
+                  </span>
+                  <h4 class="kuvio-font-display text-[16px] font-bold" style="color: var(--k-ink-1);">Private by design</h4>
+                </div>
+                <p class="text-[13.5px] leading-relaxed" style="color: var(--k-ink-2);">
+                  Everything you create stays right on your device. Alkaa never collects, logs, or sends your information anywhere.
+                </p>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="rounded-[14px] py-2.5 px-2 text-center border" style="background: var(--k-privacy-pill); border-color: var(--k-outline);">
+                    <p class="text-[12px] font-semibold" style="color: var(--k-ink-1);">On-device</p>
+                  </div>
+                  <div class="rounded-[14px] py-2.5 px-2 text-center border" style="background: var(--k-privacy-pill); border-color: var(--k-outline);">
+                    <p class="text-[12px] font-semibold" style="color: var(--k-ink-1);">No tracking</p>
+                  </div>
+                  <div class="rounded-[14px] py-2.5 px-2 text-center border" style="background: var(--k-privacy-pill); border-color: var(--k-outline);">
+                    <p class="text-[12px] font-semibold" style="color: var(--k-ink-1);">No account</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Aurora Hero Strip Specimen -->
+              <div class="k-aurora rounded-[28px] px-5 py-5 text-white flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <img id="aurora-logo" class="w-12 h-12 rounded-full p-1" style="background: rgba(255,255,255,0.22);" alt="Alkaa" />
+                  <div>
+                    <p class="kuvio-font-display text-[24px] font-bold leading-none tracking-[-0.03em]">alkaa</p>
+                    <p class="text-[12px] opacity-90 mt-1">/ˈɑl.kɑː/ · Finnish for &ldquo;to begin&rdquo;</p>
+                  </div>
+                </div>
+                <span class="text-[12px] font-semibold px-3 py-1 rounded-full" style="background: rgba(255,255,255,0.18);">12s Aurora</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- D. Reusable List & Settings Primitives (KuvioSectionGroup, KuvioListItem, KuvioTrustFooter) -->
+        <div class="space-y-4 pt-6 border-t" style="border-color: var(--k-hairline);">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--k-ink-3);">Grouped Lists &amp; Settings Primitives — KuvioSectionGroup &amp; KuvioListItem</h3>
+              <p class="text-xs mt-1" style="color: var(--k-ink-2);">Slot-based reusable list components for Settings, preference screens, and action menus (<code>minHeight: 56dp</code> · <code>16dp×14dp</code> padding · <code>1dp</code> internal hairline dividers).</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <!-- Left: Complete Variant & State Matrix -->
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <p class="text-[12px] font-semibold uppercase tracking-[0.06em] px-1" style="color: var(--k-ink-3);">Variants &amp; States</p>
+                <div class="k-card k-divide rounded-[20px] overflow-hidden">
+                  <!-- Variant 1: Navigation (Icon + Title + Subtitle + Chevron) -->
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--k-accent-bg); color: var(--k-accent);">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Navigation + Subtitle</p>
+                        <p class="text-[12px] truncate" style="color: var(--k-ink-2);">Opens a sub-screen or selection modal</p>
+                      </div>
+                    </div>
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--k-ink-3);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                  </div>
+
+                  <!-- Variant 2: Single-line Navigation -->
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: rgba(126, 87, 194, 0.14); color: #7E57C2;">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                      </span>
+                      <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Single-line Navigation</p>
+                    </div>
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--k-ink-3);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                  </div>
+
+                  <!-- Variant 3: Static Metadata / Value -->
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--k-chip); color: var(--k-ink-2);">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg>
+                      </span>
+                      <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Readout / Metadata Value</p>
+                    </div>
+                    <span class="text-[12.5px] font-medium tabular-nums shrink-0" style="color: var(--k-ink-3);">3.0.0</span>
+                  </div>
+
+                  <!-- Variant 4: Minimal (No Leading Icon) + Value & Chevron -->
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Text-only Selection</p>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="text-[12.5px] font-medium" style="color: var(--k-ink-2);">Option A</span>
+                      <svg class="w-4 h-4" style="color: var(--k-ink-3);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                    </div>
+                  </div>
+
+                  <!-- Variant 5: Interactive Switch -->
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: rgba(38, 166, 154, 0.14); color: #26A69A;">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Boolean Toggle (Switch)</p>
+                        <p class="text-[12px] truncate" style="color: var(--k-ink-2);">Click switch to test active state</p>
+                      </div>
+                    </div>
+                    <button id="variant-switch-btn" type="button" onclick="toggleVariantSwitch()" aria-label="Toggle switch"
+                      class="w-[48px] h-[28px] rounded-full p-1 transition-colors duration-200 cursor-pointer shrink-0 flex items-center"
+                      style="background: var(--k-accent);">
+                      <span id="variant-switch-thumb" class="w-5 h-5 rounded-full bg-white shadow transition-transform duration-200" style="transform: translateX(20px);"></span>
+                    </button>
+                  </div>
+
+                  <!-- Variant 6: Destructive Action -->
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--k-urgent-bg); color: var(--k-urgent);">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                      </span>
+                      <p class="text-[14px] font-semibold truncate" style="color: var(--k-urgent);">Destructive Action</p>
+                    </div>
+                  </div>
+
+                  <!-- Variant 7: Disabled State -->
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3 opacity-45 select-none">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--k-chip); color: var(--k-ink-2);">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-[14px] font-semibold truncate" style="color: var(--k-ink-1);">Disabled State</p>
+                        <p class="text-[12px] truncate" style="color: var(--k-ink-2);">45% opacity · non-interactive</p>
+                      </div>
+                    </div>
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--k-ink-3);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Interactive KuvioListItem Playground + KuvioTrustFooter -->
+            <div class="space-y-4">
+              <div class="k-card rounded-[24px] p-5 space-y-5">
+                <div class="flex items-center justify-between">
+                  <p class="text-[13px] font-bold" style="color: var(--k-ink-1);">Interactive <code>KuvioListItem</code> Playground</p>
+                  <span class="text-[12px] font-mono" style="color: var(--k-ink-3);">Live Props</span>
+                </div>
+
+                <!-- Prop Controls -->
+                <div class="space-y-3 text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button id="pg-icon" onclick="pgState.icon = !pgState.icon; renderListItemPlayground();" class="px-3 py-1.5 rounded-full font-semibold cursor-pointer transition"></button>
+                    <button id="pg-sub" onclick="pgState.subtitle = !pgState.subtitle; renderListItemPlayground();" class="px-3 py-1.5 rounded-full font-semibold cursor-pointer transition"></button>
+                    <button id="pg-dest" onclick="pgState.destructive = !pgState.destructive; renderListItemPlayground();" class="px-3 py-1.5 rounded-full font-semibold cursor-pointer transition"></button>
+                    <button id="pg-dis" onclick="pgState.disabled = !pgState.disabled; renderListItemPlayground();" class="px-3 py-1.5 rounded-full font-semibold cursor-pointer transition"></button>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-semibold mr-1" style="color: var(--k-ink-3);">Trailing:</span>
+                    <button data-pg-tr="chevron" onclick="pgState.trailing='chevron'; renderListItemPlayground();" class="pg-tr-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer transition"></button>
+                    <button data-pg-tr="value" onclick="pgState.trailing='value'; renderListItemPlayground();" class="pg-tr-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer transition"></button>
+                    <button data-pg-tr="valueChevron" onclick="pgState.trailing='valueChevron'; renderListItemPlayground();" class="pg-tr-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer transition"></button>
+                    <button data-pg-tr="switch" onclick="pgState.trailing='switch'; renderListItemPlayground();" class="pg-tr-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer transition"></button>
+                    <button data-pg-tr="none" onclick="pgState.trailing='none'; renderListItemPlayground();" class="pg-tr-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer transition"></button>
+                  </div>
+                </div>
+
+                <!-- Live Rendered KuvioSectionGroup + KuvioListItem -->
+                <div class="space-y-2 pt-1">
+                  <p class="text-[12px] font-semibold uppercase tracking-[0.06em] px-1" style="color: var(--k-ink-3);">Section Title</p>
+                  <div id="pg-live-preview" class="rounded-[20px] overflow-hidden border" style="background: var(--k-canvas); border-color: var(--k-outline);"></div>
+                </div>
+
+                <!-- Live Kotlin Compose Signature Readout -->
+                <pre id="pg-code-out" class="rounded-[14px] p-3.5 text-[12px] font-mono leading-relaxed overflow-x-auto no-scrollbar" style="background: var(--k-input); color: var(--k-ink-2);"></pre>
+              </div>
+
+              <!-- KuvioTrustFooter Reusable Component Specimen -->
+              <div class="k-card rounded-[20px] p-4 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <code class="font-semibold" style="color: var(--k-ink-1);">KuvioTrustFooter</code>
+                  <span style="color: var(--k-ink-3);">Optional group footer slot</span>
+                </div>
+                <div class="rounded-[14px] py-3 px-4 flex items-center justify-center gap-2 text-[12px]" style="background: var(--k-canvas); color: var(--k-ink-3);">
+                  <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="background: rgba(38, 166, 154, 0.16); color: var(--k-privacy-ink);">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12.2l2 2 4-4.2"/></svg>
+                  </span>
+                  <span>Optional muted footnote with leading icon</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- E. Empty States (KuvioEmptyState) -->
+        <div class="space-y-4 pt-6 border-t" style="border-color: var(--k-hairline);">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--k-ink-3);">Empty States — KuvioEmptyState</h3>
+            <p class="text-xs mt-1" style="color: var(--k-ink-2);">Calm centered placeholder (<code>64dp</code> squircle icon tile · <code>20dp</code> radius · optional <code>KuvioButton</code> CTA &amp; secondary link) supporting <strong>Full</strong> (Home, Categories, Search) and <strong>Compact</strong> (Category screen &amp; Task Tracker modal) densities.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Variant 1: Full Hero (Home Empty) -->
+            <div class="k-card rounded-[24px] p-6 flex flex-col items-center justify-center text-center">
+              <div class="w-16 h-16 rounded-[20px] flex items-center justify-center mb-4" style="background: var(--k-accent-bg); color: var(--k-accent);">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+              </div>
+              <p class="kuvio-font-display text-[18px] font-bold" style="color: var(--k-ink-1);">Ready when you are</p>
+              <p class="text-[13px] leading-relaxed mt-1.5 max-w-[230px]" style="color: var(--k-ink-2);">Create your first category to organize tasks, or tap + anytime to add one.</p>
+              <button type="button" class="k-accent-surface min-h-[48px] px-5 py-3 rounded-[16px] inline-flex items-center gap-2 text-[14px] font-semibold cursor-pointer mt-5">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Create category
+              </button>
+            </div>
+
+            <!-- Variant 2: Contextual Category Tint (Compact + CTA) -->
+            <div class="k-card rounded-[24px] p-6 flex flex-col items-center justify-center text-center">
+              <div class="w-16 h-16 rounded-[20px] flex items-center justify-center mb-4" style="background: rgba(126, 87, 194, 0.16); color: #7E57C2;">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.2 6.8 19l1-5.8-4.3-4.1 5.9-.8L12 3z"/></svg>
+              </div>
+              <p class="kuvio-font-display text-[16px] font-semibold" style="color: var(--k-ink-1);">No tasks in Personal yet</p>
+              <p class="text-[13px] leading-relaxed mt-1.5 max-w-[220px]" style="color: var(--k-ink-2);">Add a task here to start tracking your progress.</p>
+              <button type="button" class="k-accent-surface min-h-[48px] px-5 py-3 rounded-[16px] inline-flex items-center gap-2 text-[14px] font-semibold cursor-pointer mt-5">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add task
+              </button>
+            </div>
+
+            <!-- Variant 3: Informative Compact (Search / Tracker Modal) -->
+            <div class="k-card rounded-[24px] p-6 flex flex-col items-center justify-center text-center">
+              <div class="w-16 h-16 rounded-[20px] flex items-center justify-center mb-4" style="background: var(--k-accent-bg); color: var(--k-accent);">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><rect x="6" y="11" width="3" height="8" rx="1"/><rect x="11" y="7" width="3" height="12" rx="1"/><rect x="16" y="4" width="3" height="15" rx="1"/></svg>
+              </div>
+              <p class="kuvio-font-display text-[16px] font-semibold" style="color: var(--k-ink-1);">No completed tasks yet</p>
+              <p class="text-[13px] leading-relaxed mt-1.5 max-w-[220px]" style="color: var(--k-ink-2);">Tasks you finish over the last 30 days will appear here.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const ALKAA_LOGO = 'data:image/png;base64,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';
+
+    const SEMANTIC_TOKENS = [
+      { name: 'background',           light: '#F3F5FA', dark: '#0B0E14', role: 'Root canvas' },
+      { name: 'surface',              light: '#FFFFFF', dark: '#181D29', role: 'Cards & overlays' },
+      { name: 'surfaceContainer',     light: '#F8FAFF', dark: '#1F2534', role: 'Floating nav chrome' },
+      { name: 'surfaceVariant',       light: '#EBEEF6', dark: '#222838', role: 'Inputs, chips & wells' },
+      { name: 'onSurface',            light: '#111827', dark: '#F4F7FC', role: 'Primary content' },
+      { name: 'onSurfaceVariant',     light: '#5A6478', dark: '#98A3B8', role: 'Secondary content' },
+      { name: 'onSurfaceMuted',       light: '#8490A4', dark: '#6E7A91', role: 'Metadata & overlines' },
+      { name: 'primary',              light: '#005FB1', dark: '#74B5FF', role: 'Primary brand accent' },
+      { name: 'onPrimary',            light: '#FFFFFF', dark: '#0B0E14', role: 'Ink on primary CTA/FAB' },
+      { name: 'primaryContainer',     light: '#E3EFFB', dark: '#192C44', role: 'Selected chip & row tint' },
+      { name: 'primaryGradientStart', light: '#2986E0', dark: '#74B5FF', role: 'Primary gradient top' },
+      { name: 'primaryGradientEnd',   light: '#005FB1', dark: '#2D80E0', role: 'Primary gradient bottom' },
+      { name: 'tertiary',             light: '#167E73', dark: '#5ED4C8', role: 'Calm teal / positive' },
+      { name: 'tertiaryContainer',    light: '#E8F8F5', dark: '#122428', role: 'Soft teal container' },
+      { name: 'error',                light: '#C62828', dark: '#FF8A80', role: 'Urgent & destructive' },
+      { name: 'errorContainer',       light: '#FDECEC', dark: '#3A1E24', role: 'Error & urgent fill' },
+      { name: 'neutral',              light: '#64748B', dark: '#94A3B8', role: 'Uncategorized slate' }
+    ];
+
+    const CATEGORY_COLORS = [
+      { name: 'Purple', hex: '#7E57C2' },
+      { name: 'Pink',   hex: '#EC407A' },
+      { name: 'Red',    hex: '#EF5350' },
+      { name: 'Orange', hex: '#FF7043' },
+      { name: 'Yellow', hex: '#FFCA28' },
+      { name: 'Green',  hex: '#9CCC65' },
+      { name: 'Blue',   hex: '#42A5F5' },
+      { name: 'Teal',   hex: '#26A69A' },
+      { name: 'No Cat', hex: '#64748B', dashed: true }
+    ];
+
+    const TYPE_SCALE = [
+      { token: 'displayLarge',   font: 'Plus Jakarta Sans', size: '34sp', weight: '700', tracking: '-0.03em',  cls: 'kuvio-font-display text-[34px] font-bold leading-none', sample: 'alkaa' },
+      { token: 'headlineLarge',  font: 'Plus Jakarta Sans', size: '26sp', weight: '700', tracking: '-0.028em', cls: 'kuvio-font-display text-[26px] font-bold leading-tight', sample: 'Welcome back' },
+      { token: 'headlineMedium', font: 'Inter (tnum)',      size: '22sp', weight: '700', tracking: '-0.02em',  cls: 'kuvio-font-ui text-[22px] font-bold tabular-nums leading-none', sample: '04 · 14:30' },
+      { token: 'headlineSmall',  font: 'Plus Jakarta Sans', size: '20sp', weight: '700', tracking: '-0.02em',  cls: 'kuvio-font-display text-[20px] font-bold leading-snug', sample: 'Upcoming' },
+      { token: 'titleLarge',     font: 'Plus Jakarta Sans', size: '16sp', weight: '600', tracking: '-0.015em', cls: 'kuvio-font-display text-[16px] font-semibold', sample: 'New Category' },
+      { token: 'titleMedium',    font: 'Inter',             size: '14sp', weight: '600', tracking: '-0.01em',  cls: 'kuvio-font-ui text-[14px] font-semibold', sample: 'Finalize Kuvio design tokens' },
+      { token: 'titleSmall',     font: 'Inter',             size: '13sp', weight: '600', tracking: '-0.01em',  cls: 'kuvio-font-ui text-[13px] font-semibold', sample: 'In the next days' },
+      { token: 'bodyMedium',     font: 'Inter',             size: '14sp', weight: '400', tracking: '0em',      cls: 'kuvio-font-ui text-[14px] leading-relaxed', sample: 'Everything you create stays right on your device.' },
+      { token: 'bodySmall',      font: 'Inter',             size: '12sp', weight: '400', tracking: '0em',      cls: 'kuvio-font-ui text-[12px] font-normal', sample: 'Optional supporting description or subtitle' },
+      { token: 'labelLarge',     font: 'Inter',             size: '14sp', weight: '500', tracking: '-0.01em',  cls: 'kuvio-font-ui text-[14px] font-medium', sample: 'Categories · Search · Settings' },
+      { token: 'labelMedium',    font: 'Inter (tnum)',      size: '12sp', weight: '600', tracking: '0em',      cls: 'kuvio-font-ui text-[12px] font-semibold tabular-nums', sample: 'Tomorrow · 10:30' },
+      { token: 'labelSmall',     font: 'Inter (tnum)',      size: '12sp', weight: '500', tracking: '0em',      cls: 'kuvio-font-ui text-[12px] font-medium tabular-nums', sample: '2 due today · Weekly' },
+      { token: 'overline',       font: 'Inter',             size: '12sp', weight: '600', tracking: '+0.06em',  cls: 'kuvio-font-ui text-[12px] font-semibold uppercase tracking-[0.06em]', sample: 'THU, DEC 10 · FEATURES' }
+    ];
+
+    const SPACING_TOKENS = [
+      { token: 'space.xs',  dp: 4,  usage: 'Tight icon-label gap' },
+      { token: 'space.sm',  dp: 8,  usage: 'Category card inset, chip gap' },
+      { token: 'space.md',  dp: 12, usage: 'Card grid gutter, row icon gap' },
+      { token: 'space.lg',  dp: 16, usage: 'Card padding, section spacing' },
+      { token: 'space.xl',  dp: 20, usage: 'Compact horizontal margin' },
+      { token: 'space.2xl', dp: 24, usage: 'Medium / Expanded horizontal margin' },
+      { token: 'space.3xl', dp: 32, usage: 'Major section separation' }
+    ];
+
+    const CATEGORY_ICONS = [
+      { id: 'bookmark',  label: 'Bookmark',  svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>` },
+      { id: 'briefcase', label: 'Work',      svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 12h18"/></svg>` },
+      { id: 'star',      label: 'Personal',  svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.2 6.8 19l1-5.8-4.3-4.1 5.9-.8L12 3z"/></svg>` },
+      { id: 'bag',       label: 'Shopping',  svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 016 0v1"/></svg>` },
+      { id: 'heart',     label: 'Health',    svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.6-9-8.5C1.4 8.3 3.5 5 6.8 5c2 0 3.6 1.1 5.2 2.8C13.6 6.1 15.2 5 17.2 5c3.3 0 5.4 3.3 3.8 6.5C19 15.4 12 20 12 20z"/></svg>` },
+      { id: 'card',      label: 'Finance',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>` },
+      { id: 'book',      label: 'Reading',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v17H6.5A2.5 2.5 0 004 22V5.5z"/><path d="M4 18.5A2.5 2.5 0 016.5 16H20"/></svg>` },
+      { id: 'home',      label: 'Home',      svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg>` },
+      { id: 'globe',     label: 'Travel',    svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>` },
+      { id: 'dumbbell',  label: 'Fitness',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>` },
+      { id: 'code',      label: 'Dev',       svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>` },
+      { id: 'music',     label: 'Music',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>` },
+      { id: 'bulb',      label: 'Ideas',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0012 3z"/></svg>` },
+      { id: 'car',       label: 'Errands',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></svg>` },
+      { id: 'plane',     label: 'Trips',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>` },
+      { id: 'gift',      label: 'Gifts',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8"/><path d="M12 8H8.5a2.5 2.5 0 010-5C10.5 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 000-5C13.5 3 12 8 12 8z"/></svg>` },
+      { id: 'inbox',     label: 'No Cat*',   system: true, svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5.4 6.5l-1.4 6.5v5a2 2 0 002 2h12a2 2 0 002-2v-5l-1.4-6.5A2 2 0 0016.6 5H7.4a2 2 0 00-2 1.5z"/></svg>` }
+    ];
+
+    let specimenTheme = 'light';
+    let iconTintHex = '#42A5F5';
+    let demoColorHex = '#7E57C2';
+    let demoPillIdx = 0;
+    let demoRailIdx = 0;
+    let toastTimer = null;
+
+    function hexToRgba(hex, alpha) {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = `Copied ${text}`;
+      toast.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 1600);
+    }
+
+    function renderColors() {
+      const isDark = specimenTheme === 'dark';
+      document.getElementById('semantic-swatches').innerHTML = SEMANTIC_TOKENS.map(t => {
+        const hex = isDark ? t.dark : t.light;
+        return `
+          <button onclick="copyText('${hex}')" class="k-card rounded-[16px] p-2.5 text-left cursor-pointer transition hover:scale-[1.02] active:scale-[0.98]">
+            <div class="h-11 rounded-[10px] mb-2 border" style="background: ${hex}; border-color: var(--k-outline);"></div>
+            <p class="text-[12px] font-semibold truncate" style="color: var(--k-ink-1);">${t.name}</p>
+            <div class="flex items-center justify-between text-[12px] mt-0.5">
+              <span class="font-mono" style="color: var(--k-ink-2);">${hex}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('category-swatches').innerHTML = CATEGORY_COLORS.map(c => `
+        <button onclick="copyText('${c.hex}')" class="k-card rounded-[16px] p-2 text-center cursor-pointer transition hover:scale-[1.03] active:scale-[0.97]">
+          <div class="h-10 rounded-[10px] mb-1.5 flex items-center justify-center"
+            style="background: ${hexToRgba(c.hex, isDark ? 0.24 : 0.16)}; border: 1px ${c.dashed ? 'dashed' : 'solid'} ${hexToRgba(c.hex, 0.45)};">
+            <span class="w-4 h-4 rounded-full" style="background: ${c.hex};"></span>
+          </div>
+          <p class="text-[12px] font-semibold truncate" style="color: var(--k-ink-1);">${c.name}</p>
+          <p class="text-[12px] font-mono" style="color: var(--k-ink-3);">${c.hex}</p>
+        </button>
+      `).join('');
+    }
+
+    function renderTypography() {
+      document.getElementById('type-ramp').innerHTML = TYPE_SCALE.map(t => `
+        <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="${t.cls}" style="color: var(--k-ink-1); letter-spacing: ${t.tracking};">${t.sample}</p>
+          </div>
+          <div class="shrink-0 flex flex-wrap items-center gap-1.5 text-[12px]">
+            <code class="px-2 py-0.5 rounded-md font-semibold" style="background: var(--k-accent-bg); color: var(--k-accent);">${t.token}</code>
+            <span class="px-2 py-0.5 rounded-md tabular-nums" style="background: var(--k-chip); color: var(--k-ink-2);">${t.size} / ${t.weight}</span>
+            <span style="color: var(--k-ink-3);">${t.font}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSpacing() {
+      document.getElementById('spacing-bars').innerHTML = SPACING_TOKENS.map(s => `
+        <div class="flex items-center gap-3 text-xs">
+          <code class="w-20 shrink-0 font-semibold text-[var(--foreground)]">${s.token}</code>
+          <span class="w-10 shrink-0 tabular-nums text-[var(--muted-foreground)]">${s.dp}dp</span>
+          <div class="flex-1 flex items-center gap-2.5 min-w-0">
+            <div class="h-3 rounded-full bg-[#005FB1]" style="width: ${s.dp * 4}px; max-width: 100%;"></div>
+            <span class="text-[var(--muted-foreground)] truncate">${s.usage}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderIcons() {
+      const isDark = specimenTheme === 'dark';
+      document.getElementById('icon-tint-picker').innerHTML = CATEGORY_COLORS.slice(0, 8).map(c => `
+        <button onclick="iconTintHex='${c.hex}'; renderIcons();" aria-label="${c.name}"
+          class="w-5 h-5 rounded-full cursor-pointer transition-transform ${iconTintHex === c.hex ? 'scale-115 ring-2 ring-offset-2 ring-[var(--foreground)]' : 'opacity-75 hover:opacity-100'}"
+          style="background: ${c.hex};"></button>
+      `).join('');
+
+      document.getElementById('icon-grid').innerHTML = CATEGORY_ICONS.map(ic => {
+        const tint = ic.system ? '#64748B' : iconTintHex;
+        return `
+          <div class="k-card rounded-[16px] py-3 px-2 flex flex-col items-center justify-center gap-2">
+            <span class="w-9 h-9 rounded-[10px] flex items-center justify-center"
+              style="background: ${hexToRgba(tint, isDark ? 0.24 : 0.16)}; color: ${tint}; ${ic.system ? 'border: 1px dashed rgba(100,116,139,0.5);' : ''}">
+              ${ic.svg}
+            </span>
+            <span class="text-[12px] font-medium truncate" style="color: var(--k-ink-2);">${ic.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDemoColorPicker() {
+      document.getElementById('demo-color-picker').innerHTML = CATEGORY_COLORS.slice(0, 8).map(c => {
+        const selected = demoColorHex === c.hex;
+        return `
+          <button onclick="demoColorHex='${c.hex}'; renderDemoColorPicker();" aria-label="${c.name}"
+            class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-90"
+            style="background: ${c.hex}; box-shadow: ${selected ? `0 0 0 2px var(--k-surface), 0 0 0 4px ${c.hex}` : 'none'};">
+            ${selected ? `<span class="w-3 h-3 rounded-full" style="background: var(--k-surface);"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+      const cta = document.getElementById('demo-save-cta');
+      cta.style.background = demoColorHex;
+      cta.style.boxShadow = `0 10px 20px -6px ${hexToRgba(demoColorHex, 0.55)}`;
+    }
+
+    function setDemoPill(idx) {
+      demoPillIdx = idx;
+      document.getElementById('demo-pill-lens').style.transform = `translateX(${idx * 100}%)`;
+      document.querySelectorAll('.dp-btn').forEach(b => {
+        b.style.color = Number(b.dataset.dp) === idx ? 'var(--k-accent)' : 'var(--k-ink-2)';
+      });
+    }
+
+    function setDemoRail(idx) {
+      demoRailIdx = idx;
+      document.getElementById('demo-rail-lens').style.transform = `translateY(${idx * 60}px)`;
+      document.querySelectorAll('.dr-btn').forEach(b => {
+        b.style.color = Number(b.dataset.dr) === idx ? 'var(--k-accent)' : 'var(--k-ink-2)';
+      });
+    }
+
+    let variantSwitchOn = true;
+    function toggleVariantSwitch() {
+      variantSwitchOn = !variantSwitchOn;
+      document.getElementById('variant-switch-btn').style.background = variantSwitchOn ? 'var(--k-accent)' : 'var(--k-chip)';
+      document.getElementById('variant-switch-thumb').style.transform = variantSwitchOn ? 'translateX(20px)' : 'translateX(0px)';
+    }
+
+    const pgState = {
+      icon: true,
+      subtitle: true,
+      destructive: false,
+      disabled: false,
+      trailing: 'chevron', // 'chevron' | 'value' | 'valueChevron' | 'switch' | 'none'
+      switchChecked: true
+    };
+
+    const PG_TRAILING_LABELS = {
+      chevron: 'Chevron',
+      value: 'Value',
+      valueChevron: 'Value + ›',
+      switch: 'Switch',
+      none: 'None'
+    };
+
+    function renderListItemPlayground() {
+      const pillStyle = (active) => active
+        ? 'background: var(--k-accent-bg); color: var(--k-accent); border: 1px solid var(--k-accent);'
+        : 'background: var(--k-chip); color: var(--k-ink-2); border: 1px solid transparent;';
+
+      const setToggle = (id, label, active) => {
+        const el = document.getElementById(id);
+        el.textContent = `${label}: ${active ? 'On' : 'Off'}`;
+        el.setAttribute('style', pillStyle(active));
+      };
+      setToggle('pg-icon', 'Leading Icon', pgState.icon);
+      setToggle('pg-sub', 'Subtitle', pgState.subtitle);
+      setToggle('pg-dest', 'Destructive', pgState.destructive);
+      setToggle('pg-dis', 'Disabled', pgState.disabled);
+
+      document.querySelectorAll('.pg-tr-btn').forEach(btn => {
+        const key = btn.dataset.pgTr;
+        btn.textContent = PG_TRAILING_LABELS[key];
+        btn.setAttribute('style', pillStyle(pgState.trailing === key));
+      });
+
+      const iconColor = pgState.destructive ? 'var(--k-urgent)' : 'var(--k-accent)';
+      const iconBg = pgState.destructive ? 'var(--k-urgent-bg)' : 'var(--k-accent-bg)';
+      const titleColor = pgState.destructive ? 'var(--k-urgent)' : 'var(--k-ink-1)';
+
+      let trailingHtml = '';
+      if (pgState.trailing === 'chevron') {
+        trailingHtml = `<svg class="w-4 h-4 shrink-0" style="color: var(--k-ink-3);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>`;
+      } else if (pgState.trailing === 'value') {
+        trailingHtml = `<span class="text-[12.5px] font-medium tabular-nums shrink-0" style="color: var(--k-ink-3);">3.0.0</span>`;
+      } else if (pgState.trailing === 'valueChevron') {
+        trailingHtml = `
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[12.5px] font-medium" style="color: var(--k-ink-2);">System</span>
+            <svg class="w-4 h-4" style="color: var(--k-ink-3);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+          </div>`;
+      } else if (pgState.trailing === 'switch') {
+        trailingHtml = `
+          <button type="button" onclick="if(!pgState.disabled){ pgState.switchChecked=!pgState.switchChecked; renderListItemPlayground(); }"
+            class="w-[48px] h-[28px] rounded-full p-1 transition-colors duration-200 cursor-pointer shrink-0 flex items-center"
+            style="background: ${pgState.switchChecked ? 'var(--k-accent)' : 'var(--k-chip)'};">
+            <span class="w-5 h-5 rounded-full bg-white shadow transition-transform duration-200" style="transform: translateX(${pgState.switchChecked ? '20px' : '0px'});"></span>
+          </button>`;
+      }
+
+      document.getElementById('pg-live-preview').innerHTML = `
+        <div class="px-4 py-3.5 flex items-center justify-between gap-3 ${pgState.disabled ? 'opacity-45 select-none' : ''}" style="background: var(--k-surface);">
+          <div class="flex items-center gap-3 min-w-0">
+            ${pgState.icon ? `
+              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: ${iconBg}; color: ${iconColor};">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.2 6.8 19l1-5.8-4.3-4.1 5.9-.8L12 3z"/></svg>
+              </span>
+            ` : ''}
+            <div class="min-w-0">
+              <p class="text-[14px] font-semibold truncate" style="color: ${titleColor};">List Item Title</p>
+              ${pgState.subtitle ? `<p class="text-[12px] truncate" style="color: var(--k-ink-2);">Optional supporting description</p>` : ''}
+            </div>
+          </div>
+          ${trailingHtml}
+        </div>
+      `;
+
+      const trailingCode = {
+        chevron: 'KuvioListItemTrailing.Chevron',
+        value: 'KuvioListItemTrailing.Value("3.0.0")',
+        valueChevron: 'KuvioListItemTrailing.Value("System", showChevron = true)',
+        switch: `KuvioListItemTrailing.Switch(checked = ${pgState.switchChecked})`,
+        none: 'KuvioListItemTrailing.None'
+      }[pgState.trailing];
+
+      const lines = ['KuvioListItem(', '    title = "List Item Title",'];
+      if (pgState.subtitle) lines.push('    subtitle = "Optional supporting description",');
+      if (pgState.icon) lines.push('    leadingIcon = KuvioIcons.Star,');
+      lines.push(`    trailing = ${trailingCode},`);
+      if (pgState.destructive) lines.push('    isDestructive = true,');
+      if (pgState.disabled) lines.push('    enabled = false,');
+      lines.push(')');
+      document.getElementById('pg-code-out').textContent = lines.join('\n');
+    }
+
+    const surfState = {
+      style: 'tintedStrong', // 'plain' | 'ambient' | 'tintedStrong' | 'tintedSubtle'
+      colorHex: '#7E57C2',
+      colorName: 'Purple',
+      dashed: false,
+      scrim: true
+    };
+
+    function renderSurfacePlayground() {
+      const isDark = specimenTheme === 'dark';
+      const pillStyle = (active) => active
+        ? 'background: var(--k-accent-bg); color: var(--k-accent); border: 1px solid var(--k-accent);'
+        : 'background: var(--k-chip); color: var(--k-ink-2); border: 1px solid transparent;';
+
+      // Update static Tinted card preview in 3-up grid
+      document.getElementById('surf-card-tint-overlay').style.background =
+        `radial-gradient(circle at 50% 0%, ${hexToRgba('#7E57C2', isDark ? 0.25 : 0.19)} 0%, transparent 75%)`;
+
+      // Update style selector buttons
+      document.querySelectorAll('.surf-style-btn').forEach(btn => {
+        btn.setAttribute('style', pillStyle(btn.dataset.surfStyle === surfState.style));
+      });
+
+      // Render Category Accent Swatches (clicking any swatch automatically switches to Tinted if currently Plain/Ambient)
+      document.getElementById('surf-color-picker').innerHTML = CATEGORY_COLORS.map(c => {
+        const displayHex = (c.dashed && isDark) ? '#94A3B8' : c.hex;
+        const isTinted = surfState.style === 'tintedStrong' || surfState.style === 'tintedSubtle';
+        const selected = isTinted && surfState.colorHex === c.hex;
+        return `
+          <button type="button" title="${c.name}" aria-label="${c.name}"
+            onclick="surfState.colorHex='${c.hex}'; surfState.colorName='${c.name}'; surfState.dashed=${!!c.dashed}; if(surfState.style==='plain'||surfState.style==='ambient'){surfState.style='tintedStrong';} renderSurfacePlayground();"
+            class="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-90"
+            style="background: ${displayHex}; opacity: ${isTinted ? '1' : '0.45'}; box-shadow: ${selected ? `0 0 0 2px var(--k-surface), 0 0 0 4px ${displayHex}` : 'none'};">
+            ${selected ? `<span class="w-2 h-2 rounded-full" style="background: var(--k-surface);"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // Scrim toggle button
+      const scrimBtn = document.getElementById('surf-scrim-btn');
+      scrimBtn.textContent = `Bottom Scroll Scrim (112dp): ${surfState.scrim ? 'On' : 'Off'}`;
+      scrimBtn.setAttribute('style', pillStyle(surfState.scrim));
+
+      // Apply canvas & spotlight to live mini device frame
+      const frame = document.getElementById('surf-pg-frame');
+      const spotlight = document.getElementById('surf-pg-spotlight');
+      const badge = document.getElementById('surf-pg-badge');
+      const eyebrow = document.getElementById('surf-pg-eyebrow');
+      const title = document.getElementById('surf-pg-title');
+      const dot = document.getElementById('surf-pg-dot');
+
+      const isTinted = surfState.style === 'tintedStrong' || surfState.style === 'tintedSubtle';
+      const activeAccent = (surfState.dashed && isDark) ? '#94A3B8' : surfState.colorHex;
+      const ringColor = isTinted ? activeAccent : (isDark ? '#74B5FF' : '#005FB1');
+
+      if (surfState.style === 'plain') {
+        frame.style.background = 'var(--k-canvas)';
+        spotlight.style.opacity = '0';
+        badge.textContent = 'Plain';
+        badge.style.color = 'var(--k-ink-2)';
+        eyebrow.textContent = 'Utility Screen';
+        title.textContent = 'Licenses / Policy';
+        dot.style.background = 'var(--k-chip)';
+        dot.style.color = 'var(--k-ink-2)';
+      } else if (surfState.style === 'ambient') {
+        frame.style.background = 'var(--k-ambient-bg)';
+        spotlight.style.opacity = '0';
+        badge.textContent = 'Ambient';
+        badge.style.color = 'var(--k-accent)';
+        eyebrow.textContent = 'Default Canvas';
+        title.textContent = 'Welcome back';
+        dot.style.background = 'var(--k-accent-bg)';
+        dot.style.color = 'var(--k-accent)';
+      } else {
+        const isStrong = surfState.style === 'tintedStrong';
+        const alpha = isStrong ? (isDark ? 0.25 : 0.19) : (isDark ? 0.22 : 0.16);
+        const radiusPct = isStrong ? 75 : 72;
+        frame.style.background = 'var(--k-ambient-bg)';
+        spotlight.style.background = `radial-gradient(circle at 50% 0%, ${hexToRgba(activeAccent, alpha)} 0%, transparent ${radiusPct}%)`;
+        spotlight.style.opacity = '1';
+        badge.textContent = isStrong ? 'Tinted · Strong' : 'Tinted · Subtle';
+        badge.style.color = activeAccent;
+        eyebrow.textContent = isStrong ? 'Category Screen' : 'Task Detail';
+        title.textContent = surfState.dashed ? 'No Category' : surfState.colorName;
+        dot.style.background = hexToRgba(activeAccent, isDark ? 0.24 : 0.16);
+        dot.style.color = activeAccent;
+      }
+
+      ['surf-pg-ring-1', 'surf-pg-ring-2', 'surf-pg-ring-3'].forEach(id => {
+        const ring = document.getElementById(id);
+        ring.style.borderColor = ringColor;
+        ring.style.borderStyle = (isTinted && surfState.dashed) ? 'dashed' : 'solid';
+      });
+
+      document.getElementById('surf-pg-scrim').style.opacity = surfState.scrim ? '1' : '0';
+      document.getElementById('surf-pg-chrome').style.opacity = surfState.scrim ? '1' : '0';
+
+      // Layer breakdown spec
+      const baseHex = isDark ? '#0B0E14' : '#F3F5FA';
+      const layers = [
+        `<div class="flex items-center justify-between gap-2"><span class="font-semibold" style="color: var(--k-ink-1);">Layer 0 · Base Canvas</span><code class="tabular-nums">${baseHex} (${isDark ? 'Dark' : 'Light'})</code></div>`
+      ];
+      if (surfState.style !== 'plain') {
+        const orbSpec = isDark
+          ? 'Blue 16% (14%,4%) · Purple 15% (86%,18%) · Teal 12% (50%,95%)'
+          : 'Blue 16% (12%,4%) · Purple 12% (88%,14%) · Teal 10% (50%,96%)';
+        layers.push(`<div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-semibold" style="color: var(--k-ink-1);">Layer 1 · Ambient Orbs</span><code class="tabular-nums">${orbSpec}</code></div>`);
+      }
+      if (isTinted) {
+        const isStrong = surfState.style === 'tintedStrong';
+        const alphaPct = isStrong ? (isDark ? '25%' : '19%') : (isDark ? '22%' : '16%');
+        const radiusPct = isStrong ? '75%' : '72%';
+        layers.push(`<div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-semibold" style="color: var(--k-ink-1);">Layer 2 · Top Spotlight</span><code class="tabular-nums">224dp · ${activeAccent} @ ${alphaPct} → 0% (${radiusPct})</code></div>`);
+      }
+      if (surfState.scrim) {
+        layers.push(`<div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-semibold" style="color: var(--k-ink-1);">Layer 3 · Bottom Scrim</span><code class="tabular-nums">112dp · ${baseHex} 94% → 58% → 0%</code></div>`);
+      }
+      document.getElementById('surf-layer-spec').innerHTML = layers.join('');
+
+      // Live Compose Signature
+      let styleLine = 'KuvioCanvasStyle.Ambient';
+      if (surfState.style === 'plain') {
+        styleLine = 'KuvioCanvasStyle.Plain';
+      } else if (isTinted) {
+        const intensityEnum = surfState.style === 'tintedStrong' ? 'TintIntensity.Strong' : 'TintIntensity.Subtle';
+        const colorRef = surfState.dashed ? 'KuvioTheme.colors.neutral' : `KuvioColors.Category.${surfState.colorName}`;
+        styleLine = `KuvioCanvasStyle.Tinted(accentColor = ${colorRef}, intensity = ${intensityEnum})`;
+      }
+      const codeLines = [
+        'KuvioScaffold(',
+        '    windowSizeClass = windowSizeClass,',
+        `    canvasStyle = ${styleLine},`,
+        `    showBottomScrim = ${surfState.scrim},`,
+        ') { paddingValues -> ... }'
+      ];
+      document.getElementById('surf-code-out').textContent = codeLines.join('\n');
+    }
+
+    function setSpecimenTheme(theme) {
+      specimenTheme = theme;
+      document.querySelectorAll('.kuvio-stage').forEach(el => el.setAttribute('data-theme', theme));
+      const activeCls = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+      const inactiveCls = 'text-[var(--muted-foreground)]';
+      document.getElementById('sb-light').className = `px-3 py-1 rounded-lg font-medium cursor-pointer transition-colors ${theme === 'light' ? activeCls : inactiveCls}`;
+      document.getElementById('sb-dark').className = `px-3 py-1 rounded-lg font-medium cursor-pointer transition-colors ${theme === 'dark' ? activeCls : inactiveCls}`;
+      renderColors();
+      renderIcons();
+      renderSurfacePlayground();
+      renderListItemPlayground();
+      setDemoPill(demoPillIdx);
+      setDemoRail(demoRailIdx);
+    }
+
+    // Init
+    document.getElementById('brand-logo').src = ALKAA_LOGO;
+    document.getElementById('aurora-logo').src = ALKAA_LOGO;
+    renderTypography();
+    renderSpacing();
+    renderDemoColorPicker();
+    setSpecimenTheme('light');
+  </script>
+</body>
+</html>

@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alkaa — Adaptive Liquid Glass Prototype (v0.5)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .alkaa-device {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* =========================================
+       Alkaa Design System Tokens (Scoped to Device)
+       ========================================= */
+    .alkaa-device[data-theme="light"] {
+      --alkaa-bg: #F3F5FA;
+      --alkaa-bg-gradient:
+        radial-gradient(circle at 12% 4%, rgba(66, 165, 245, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(126, 87, 194, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(38, 166, 154, 0.10) 0%, transparent 40%),
+        #F3F5FA;
+      --alkaa-surface: rgba(255, 255, 255, 0.86);
+      --alkaa-surface-solid: #FFFFFF;
+      --alkaa-surface-outline: rgba(15, 23, 42, 0.065);
+      --alkaa-surface-shadow: 0 4px 16px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --alkaa-pane-bg: rgba(255, 255, 255, 0.64);
+      --alkaa-text: #111827;
+      --alkaa-text-secondary: #5A6478;
+      --alkaa-text-tertiary: #8490A4;
+      --alkaa-divider: rgba(15, 23, 42, 0.08);
+      --alkaa-accent: #005FB1;
+      --alkaa-on-accent: #FFFFFF;
+      --alkaa-accent-soft: rgba(0, 95, 177, 0.11);
+      --alkaa-ring-track: rgba(15, 23, 42, 0.08);
+      --alkaa-bottom-fade: linear-gradient(to top, rgba(243, 245, 250, 0.94) 0%, rgba(243, 245, 250, 0.58) 55%, rgba(243, 245, 250, 0) 100%);
+      --alkaa-danger: #BA1B1B;
+      --alkaa-danger-soft: rgba(186, 27, 27, 0.10);
+
+      /* iOS 26/27 Liquid Glass - Light */
+      --glass-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.52) 55%, rgba(248, 250, 255, 0.68) 100%);
+      --glass-rail-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.52) 55%, rgba(245, 248, 255, 0.68) 100%);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --glass-shadow:
+        0 14px 34px -6px rgba(15, 23, 42, 0.13),
+        0 3px 10px -2px rgba(15, 23, 42, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.05);
+      --glass-btn-shadow:
+        0 6px 18px -4px rgba(15, 23, 42, 0.10),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      --glass-lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 245, 255, 0.76) 100%);
+      --glass-lens-shadow:
+        0 2px 10px rgba(0, 95, 177, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 1),
+        inset 0 -0.5px 0.5px rgba(0, 95, 177, 0.08);
+      --glass-fab-bg: linear-gradient(180deg, #2986E0 0%, #005FB1 100%);
+      --glass-fab-shadow:
+        0 12px 26px -4px rgba(0, 95, 177, 0.40),
+        0 3px 8px rgba(0, 95, 177, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.50);
+      --glass-sheet-bg: rgba(249, 251, 255, 0.94);
+      --glass-dialog-bg: rgba(252, 253, 255, 0.96);
+      --glass-chip-bg: #EBEEF6;
+      --glass-input-bg: #EBEEF6;
+      --status-bar-color: #111827;
+      color-scheme: light;
+    }
+
+    .alkaa-device[data-theme="dark"] {
+      --alkaa-bg: #0B0E14;
+      --alkaa-bg-gradient:
+        radial-gradient(circle at 14% 4%, rgba(66, 165, 245, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(126, 87, 194, 0.15) 0%, transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(38, 166, 154, 0.12) 0%, transparent 42%),
+        #0B0E14;
+      --alkaa-surface: rgba(24, 29, 41, 0.82);
+      --alkaa-surface-solid: #181D29;
+      --alkaa-surface-outline: rgba(255, 255, 255, 0.075);
+      --alkaa-surface-shadow: 0 6px 20px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.24);
+      --alkaa-pane-bg: rgba(18, 22, 32, 0.62);
+      --alkaa-text: #F4F7FC;
+      --alkaa-text-secondary: #98A3B8;
+      --alkaa-text-tertiary: #6E7A91;
+      --alkaa-divider: rgba(255, 255, 255, 0.065);
+      --alkaa-accent: #74B5FF;
+      --alkaa-on-accent: #0B0E14;
+      --alkaa-accent-soft: rgba(116, 181, 255, 0.15);
+      --alkaa-ring-track: rgba(255, 255, 255, 0.065);
+      --alkaa-bottom-fade: linear-gradient(to top, rgba(11, 14, 20, 0.94) 0%, rgba(11, 14, 20, 0.58) 55%, rgba(11, 14, 20, 0) 100%);
+      --alkaa-danger: #FFB4A9;
+      --alkaa-danger-soft: rgba(255, 180, 169, 0.14);
+
+      /* iOS 26/27 Liquid Glass - Dark */
+      --glass-bg: linear-gradient(165deg, rgba(44, 51, 69, 0.68) 0%, rgba(22, 26, 36, 0.58) 55%, rgba(36, 42, 58, 0.64) 100%);
+      --glass-rail-bg: linear-gradient(180deg, rgba(44, 51, 69, 0.66) 0%, rgba(22, 26, 36, 0.56) 55%, rgba(36, 42, 58, 0.62) 100%);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-shadow:
+        0 18px 40px -6px rgba(0, 0, 0, 0.58),
+        0 4px 12px rgba(0, 0, 0, 0.36),
+        inset 0 1.25px 0.75px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+      --glass-btn-shadow:
+        0 8px 20px -4px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0.75px rgba(255, 255, 255, 0.24);
+      --glass-lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --glass-lens-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0.75px rgba(255, 255, 255, 0.34),
+        inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.08);
+      --glass-fab-bg: linear-gradient(180deg, #74B5FF 0%, #2D80E0 100%);
+      --glass-fab-shadow:
+        0 12px 28px -4px rgba(45, 128, 224, 0.45),
+        0 3px 10px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.50);
+      --glass-sheet-bg: rgba(20, 24, 35, 0.94);
+      --glass-dialog-bg: rgba(26, 31, 45, 0.97);
+      --glass-chip-bg: #222838;
+      --glass-input-bg: #222838;
+      --status-bar-color: #F4F7FC;
+      color-scheme: dark;
+    }
+
+    /* =========================================
+       Adaptive Viewport Frames (Compact / Medium / Expanded)
+       ========================================= */
+    .device-frame {
+      position: relative;
+      flex-shrink: 0;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s ease, padding 0.32s ease;
+    }
+
+    /* Compact: Phone */
+    .alkaa-device[data-viewport="compact"] .device-frame {
+      width: 393px;
+      height: 852px;
+      border-radius: 54px;
+      padding: 11px;
+      background: linear-gradient(145deg, #2C313C 0%, #161920 45%, #232833 100%);
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.36), 0 10px 25px -8px rgba(0, 0, 0, 0.22), inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+    }
+    .alkaa-device[data-viewport="compact"] .device-screen {
+      border-radius: 44px;
+    }
+
+    /* Medium: Foldable / Portrait Tablet */
+    .alkaa-device[data-viewport="medium"] .device-frame {
+      width: 760px;
+      height: 810px;
+      border-radius: 38px;
+      padding: 10px;
+      background: linear-gradient(145deg, #2B303B 0%, #171A22 50%, #232833 100%);
+      box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.34), inset 0 0 0 1.5px rgba(255, 255, 255, 0.13);
+    }
+    .alkaa-device[data-viewport="medium"] .device-screen {
+      border-radius: 29px;
+    }
+
+    /* Expanded: Landscape Tablet / Desktop */
+    .alkaa-device[data-viewport="expanded"] .device-frame {
+      width: 1160px;
+      height: 760px;
+      border-radius: 22px;
+      padding: 1px;
+      background: rgba(120, 130, 150, 0.28);
+      box-shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.36), 0 10px 28px -8px rgba(0, 0, 0, 0.18);
+    }
+    .alkaa-device[data-viewport="expanded"] .device-screen {
+      border-radius: 21px;
+    }
+
+    .device-screen {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      background: var(--alkaa-bg-gradient);
+      color: var(--alkaa-text);
+      transition: background 0.3s ease, color 0.3s ease, border-radius 0.3s ease;
+    }
+
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Surface Cards */
+    .alkaa-card {
+      background: var(--alkaa-surface);
+      border: 1px solid var(--alkaa-surface-outline);
+      box-shadow: var(--alkaa-surface-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .alkaa-card-interactive:active { transform: scale(0.978); }
+
+    /* Scoped Hairline Divider (Fixes bright Tailwind divide-y in dark mode) */
+    .alkaa-divide > * + * {
+      border-top: 1px solid var(--alkaa-divider);
+    }
+
+    /* Alkaa Brand Emblem */
+    .alkaa-logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Category Inner Bay */
+    .cat-bay {
+      position: relative;
+      overflow: hidden;
+      border-radius: 15px;
+    }
+    .cat-bay::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%);
+    }
+    .alkaa-device[data-theme="dark"] .cat-bay::after {
+      border-color: rgba(255, 255, 255, 0.11);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 55%);
+    }
+    .cat-bay-dashed::after { border: 1.25px dashed rgba(100, 116, 139, 0.38); }
+    .alkaa-device[data-theme="dark"] .cat-bay-dashed::after { border: 1.25px dashed rgba(148, 163, 184, 0.30); }
+
+    /* Liquid Glass Components */
+    .liquid-glass-pill {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(195%) brightness(1.04);
+      -webkit-backdrop-filter: blur(26px) saturate(195%) brightness(1.04);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .liquid-glass-pill::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 12%; right: 12%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .alkaa-device[data-theme="dark"] .liquid-glass-pill::before { opacity: 0.42; }
+
+    /* Vertical Floating Liquid Glass Rail (Medium - Foldables / Tablets) */
+    .liquid-glass-rail {
+      position: relative;
+      background: var(--glass-rail-bg);
+      backdrop-filter: blur(28px) saturate(195%) brightness(1.04);
+      -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.04);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 34px;
+      overflow: hidden;
+    }
+    .liquid-glass-rail::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 10%; bottom: 10%; width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .alkaa-device[data-theme="dark"] .liquid-glass-rail::before { opacity: 0.38; }
+
+    .liquid-rail-lens {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 6px;
+      height: 62px;
+      border-radius: 26px;
+      background: var(--glass-lens-bg);
+      box-shadow: var(--glass-lens-shadow);
+      transition: transform 0.36s cubic-bezier(0.32, 1.18, 0.45, 1);
+      pointer-events: none;
+    }
+
+    /* Floating Liquid Glass Sidebar (Expanded - Desktop / Landscape Tablet) */
+    .liquid-glass-sidebar {
+      position: relative;
+      background: var(--glass-rail-bg);
+      backdrop-filter: blur(28px) saturate(190%) brightness(1.03);
+      -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.03);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 24px;
+    }
+
+    .liquid-sidebar-lens {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--glass-lens-bg);
+      box-shadow: var(--glass-lens-shadow);
+      transition: transform 0.32s cubic-bezier(0.32, 1.15, 0.45, 1);
+      pointer-events: none;
+    }
+
+    /* Right Inspector Pane (Expanded 2-Pane List-Detail) */
+    .detail-inspector-pane {
+      background: var(--alkaa-pane-bg);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--alkaa-surface-outline);
+      box-shadow: var(--alkaa-surface-shadow);
+      border-radius: 24px;
+    }
+
+    .liquid-glass-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-btn-shadow);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .liquid-glass-btn:active { transform: scale(0.93); }
+
+    .liquid-lens {
+      position: absolute;
+      top: 5px; bottom: 5px; left: 5px;
+      width: calc((100% - 10px) / 3);
+      border-radius: 9999px;
+      background: var(--glass-lens-bg);
+      box-shadow: var(--glass-lens-shadow);
+      transition: transform 0.38s cubic-bezier(0.32, 1.18, 0.45, 1);
+      pointer-events: none;
+    }
+
+    .liquid-glass-fab {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 9999px;
+      background: var(--glass-fab-bg);
+      color: var(--alkaa-on-accent);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: var(--glass-fab-shadow);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background 0.2s ease;
+    }
+    .liquid-glass-fab:hover { transform: translateY(-1px) scale(1.03); }
+    .liquid-glass-fab:active { transform: scale(0.93); }
+
+    .liquid-glass-cta {
+      background: var(--glass-fab-bg);
+      color: var(--alkaa-on-accent);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: var(--glass-fab-shadow);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background 0.2s ease;
+    }
+    .liquid-glass-cta:hover { transform: translateY(-1px); }
+    .liquid-glass-cta:active { transform: scale(0.97); }
+
+    /* Mobile Chips */
+    .mobile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      border-radius: 9999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .mobile-chip:active { transform: scale(0.95); }
+
+    /* Sheets & Dialogs */
+    .glass-sheet {
+      background: var(--glass-sheet-bg);
+      backdrop-filter: blur(34px) saturate(190%);
+      -webkit-backdrop-filter: blur(34px) saturate(190%);
+      border-top: 1px solid var(--glass-border);
+      box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.22);
+    }
+
+    .glass-dialog {
+      background: var(--glass-dialog-bg);
+      backdrop-filter: blur(34px) saturate(190%);
+      -webkit-backdrop-filter: blur(34px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .screen-enter { animation: screenIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .dialog-enter { animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Calm 10s Aurora Hero Animation (Homage to About.kt's 10s primary <-> tertiary transition) */
+    @keyframes alkaaAurora {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .about-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #005FB1 0%, #1976D2 28%, #6E5676 68%, #26789A 100%);
+      background-size: 240% 240%;
+      animation: alkaaAurora 12s ease-in-out infinite;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 18px 38px -12px rgba(0, 95, 177, 0.38),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.16);
+    }
+    .about-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 85% 85%, rgba(164, 200, 255, 0.22) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Distinct Soft Frosted Privacy Card (Clearly differentiated from neutral .alkaa-card Story card) */
+    .about-privacy-card {
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+    .alkaa-device[data-theme="light"] .about-privacy-card {
+      background: linear-gradient(155deg, rgba(235, 246, 255, 0.85) 0%, rgba(232, 249, 246, 0.88) 100%);
+      border: 1px solid rgba(38, 166, 154, 0.26);
+      box-shadow:
+        0 8px 22px -10px rgba(0, 95, 177, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
+    }
+    .alkaa-device[data-theme="dark"] .about-privacy-card {
+      background: linear-gradient(155deg, rgba(20, 34, 48, 0.84) 0%, rgba(18, 36, 40, 0.86) 100%);
+      border: 1px solid rgba(94, 212, 200, 0.22);
+      box-shadow:
+        0 10px 26px -10px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0.75px rgba(255, 255, 255, 0.14);
+    }
+    .about-privacy-pill {
+      border-radius: 14px;
+      border: 1px solid var(--alkaa-surface-outline);
+    }
+    .alkaa-device[data-theme="light"] .about-privacy-pill {
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .alkaa-device[data-theme="dark"] .about-privacy-pill {
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-5">
+
+    <!-- Top Showcase Control Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2">
+          <img class="alkaa-logo-img w-6 h-6 rounded-full block object-contain" alt="Alkaa" />
+          <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">Alkaa — Adaptive Design System</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">v0.7.0</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Switch between <strong>Compact (Phone)</strong>, <strong>Medium (Foldable / Tablet)</strong>, and <strong>Expanded (Desktop)</strong> — state stays live across sizes.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Adaptive Size Class Switcher -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs" role="group" aria-label="Window Size Class">
+          <button id="vp-compact" onclick="setViewport('compact')" class="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Phone</span>
+            <span class="opacity-65 hidden sm:inline">&lt;600dp</span>
+          </button>
+          <button id="vp-medium" onclick="setViewport('medium')" class="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Foldable</span>
+            <span class="opacity-65 hidden sm:inline">600–839dp</span>
+          </button>
+          <button id="vp-expanded" onclick="setViewport('expanded')" class="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Desktop</span>
+            <span class="opacity-65 hidden sm:inline">≥840dp</span>
+          </button>
+        </div>
+
+        <!-- Populated / Empty Mode Toggle -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs" role="group" aria-label="Data Mode">
+          <button id="btn-populated" onclick="setDataMode('populated')" class="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer">Populated</button>
+          <button id="btn-empty" onclick="setDataMode('empty')" class="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer">Empty</button>
+        </div>
+
+        <!-- Light / Dark Theme Toggle -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+          <button id="btn-light" onclick="setTheme('light')" class="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer">Light</button>
+          <button id="btn-dark" onclick="setTheme('dark')" class="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer">Dark</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centered Adaptive Viewport Stage -->
+    <div class="w-full overflow-x-auto pb-4">
+      <div class="min-w-fit mx-auto flex justify-center">
+        <div id="device-root" class="alkaa-device" data-theme="light" data-viewport="compact">
+          <div class="device-frame">
+            <div class="device-screen flex flex-col">
+
+              <!-- Dynamic Atmospheric Tint Overlay -->
+              <div id="ambient-tint" class="pointer-events-none absolute top-0 inset-x-0 h-56 opacity-0 transition-opacity duration-300 z-0"></div>
+
+              <!-- CHROME A: Phone Status Bar (Compact Only) -->
+              <div id="chrome-compact" class="relative z-20 flex items-center justify-between px-7 pt-3.5 pb-2 shrink-0 select-none" style="color: var(--status-bar-color);">
+                <span class="text-[13px] font-semibold tabular-nums tracking-tight">9:41</span>
+                <div class="w-[104px] h-[28px] rounded-full bg-black flex items-center justify-end pr-2.5 shadow-inner">
+                  <div class="w-2.5 h-2.5 rounded-full bg-[#151A28] ring-1 ring-[#25304A]"></div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="0.8"/><rect x="4.5" y="5" width="3" height="7" rx="0.8"/><rect x="9" y="2.5" width="3" height="9.5" rx="0.8"/><rect x="13.5" y="0" width="3" height="12" rx="0.8"/></svg>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 12" fill="currentColor"><path d="M8 9.6a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8zm-3.2-2a4.6 4.6 0 016.4 0 .75.75 0 01-1.06 1.06 3.1 3.1 0 00-4.28 0A.75.75 0 014.8 7.6zm-2.8-2.8a8.5 8.5 0 0112 0 .75.75 0 01-1.06 1.06 7 7 0 00-9.88 0A.75.75 0 012 4.8z"/></svg>
+                  <div class="w-[21px] h-[11px] rounded-[3.5px] border border-current p-[1.5px] flex items-center"><div class="w-full h-full rounded-[1.5px] bg-current"></div></div>
+                </div>
+              </div>
+
+              <!-- CHROME B: Tablet / Foldable Minimal Status Bar (Medium Only) -->
+              <div id="chrome-medium" class="hidden relative z-20 flex items-center justify-between px-6 pt-3 pb-1.5 shrink-0 select-none" style="color: var(--status-bar-color);">
+                <div class="flex items-center gap-2 text-[12px] font-semibold tabular-nums">
+                  <span>9:41</span>
+                  <span class="opacity-50">Thu, Dec 10</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 12" fill="currentColor"><path d="M8 9.6a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8zm-3.2-2a4.6 4.6 0 016.4 0 .75.75 0 01-1.06 1.06 3.1 3.1 0 00-4.28 0A.75.75 0 014.8 7.6zm-2.8-2.8a8.5 8.5 0 0112 0 .75.75 0 01-1.06 1.06 7 7 0 00-9.88 0A.75.75 0 012 4.8z"/></svg>
+                  <div class="w-[22px] h-[11px] rounded-[3.5px] border border-current p-[1.5px] flex items-center"><div class="w-full h-full rounded-[1.5px] bg-current"></div></div>
+                </div>
+              </div>
+
+              <!-- CHROME C: Desktop Window Title Bar (Expanded Only) -->
+              <div id="chrome-expanded" class="hidden relative z-20 flex items-center justify-between px-4 py-2.5 shrink-0 select-none border-b" style="border-color: var(--alkaa-divider);">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-[#FF5F56] inline-block"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#FFBD2E] inline-block"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#27C93F] inline-block"></span>
+                </div>
+                <span class="text-[12.5px] font-semibold tracking-tight" style="color: var(--alkaa-text-secondary);">Alkaa</span>
+                <span class="w-12"></span>
+              </div>
+
+              <!-- =========================================
+                   MAIN ADAPTIVE BODY SHELL
+                   ========================================= -->
+              <div id="body-shell" class="relative z-10 flex-1 flex min-h-0 overflow-hidden">
+
+                <!-- MEDIUM ONLY: Left Floating Liquid Glass Navigation Rail (No duplicate logo; includes Categories) -->
+                <aside id="medium-rail" class="hidden shrink-0 w-[104px] py-5 pl-3.5 pr-1 flex flex-col items-center justify-between z-20">
+                  <!-- Top Spacer to keep Rail optically balanced -->
+                  <span class="h-4"></span>
+
+                  <!-- Center: Vertical Floating Liquid Glass Rail Capsule (4 destinations) -->
+                  <nav class="liquid-glass-rail w-[84px] p-[6px] flex flex-col gap-1.5 relative" aria-label="Rail navigation">
+                    <div id="rail-lens" class="liquid-rail-lens" style="transform: translateY(0px);"></div>
+
+                    <button onclick="switchTab('home')" data-rail-tab="home" class="rail-btn relative z-10 h-[62px] w-full rounded-[26px] flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors">
+                      <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/>
+                      </svg>
+                      <span class="text-[12px] font-semibold leading-none">Home</span>
+                    </button>
+
+                    <button onclick="switchTab('categories')" data-rail-tab="categories" class="rail-btn relative z-10 h-[62px] w-full rounded-[26px] flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors">
+                      <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+                        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>
+                      </svg>
+                      <span class="text-[12px] font-medium leading-none">Categories</span>
+                    </button>
+
+                    <button onclick="switchTab('search')" data-rail-tab="search" class="rail-btn relative z-10 h-[62px] w-full rounded-[26px] flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors">
+                      <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+                      </svg>
+                      <span class="text-[12px] font-medium leading-none">Search</span>
+                    </button>
+
+                    <button onclick="switchTab('settings')" data-rail-tab="settings" class="rail-btn relative z-10 h-[62px] w-full rounded-[26px] flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors">
+                      <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                      </svg>
+                      <span class="text-[12px] font-medium leading-none">Settings</span>
+                    </button>
+                  </nav>
+
+                  <!-- Bottom: Detached Circular Tinted-Glass "+" FAB (Thumb Zone) -->
+                  <button id="medium-fab" onclick="openSheet('addTask')" aria-label="Add Task" class="liquid-glass-fab !w-[56px] !h-[56px] shrink-0 flex items-center justify-center cursor-pointer">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                      <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                  </button>
+                </aside>
+
+                <!-- EXPANDED ONLY: Minimal Floating Liquid Glass Sidebar (Includes Categories) -->
+                <aside id="expanded-sidebar" class="hidden shrink-0 w-[236px] p-3.5 pr-1 flex flex-col z-20">
+                  <div class="liquid-glass-sidebar flex-1 p-3.5 flex flex-col justify-between">
+                    <div class="space-y-5">
+                      <!-- Brand Header (Only logo shown on Desktop) -->
+                      <div class="flex items-center gap-2.5 px-1.5 pt-1">
+                        <img class="alkaa-logo-img w-8 h-8 rounded-full block object-contain shrink-0" alt="Alkaa" />
+                        <div>
+                          <p class="text-[16px] font-bold leading-tight tracking-[-0.02em]" style="color: var(--alkaa-text);">Alkaa</p>
+                          <p class="text-[12px] leading-tight" style="color: var(--alkaa-text-tertiary);">Tasks &amp; reminders</p>
+                        </div>
+                      </div>
+
+                      <!-- Prominent Liquid Glass "+ New Task" CTA -->
+                      <button onclick="openSheet('addTask')" class="liquid-glass-cta w-full py-3 px-4 rounded-[16px] flex items-center justify-center gap-2 text-[14px] font-semibold cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                          <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        New Task
+                      </button>
+
+                      <!-- Top-Level Destinations (Home, Categories, Search, Settings) -->
+                      <nav class="relative flex flex-col gap-1" aria-label="Sidebar navigation">
+                        <div id="sidebar-lens" class="liquid-sidebar-lens" style="transform: translateY(0px);"></div>
+
+                        <button onclick="switchTab('home')" data-side-tab="home" class="side-btn relative z-10 h-[44px] px-3.5 rounded-[14px] flex items-center gap-3 text-[14px] font-semibold cursor-pointer transition-colors">
+                          <svg class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/>
+                          </svg>
+                          Home
+                        </button>
+
+                        <button onclick="switchTab('categories')" data-side-tab="categories" class="side-btn relative z-10 h-[44px] px-3.5 rounded-[14px] flex items-center gap-3 text-[14px] font-medium cursor-pointer transition-colors">
+                          <svg class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+                            <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>
+                          </svg>
+                          Categories
+                        </button>
+
+                        <button onclick="switchTab('search')" data-side-tab="search" class="side-btn relative z-10 h-[44px] px-3.5 rounded-[14px] flex items-center gap-3 text-[14px] font-medium cursor-pointer transition-colors">
+                          <svg class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+                          </svg>
+                          Search
+                        </button>
+
+                        <button onclick="switchTab('settings')" data-side-tab="settings" class="side-btn relative z-10 h-[44px] px-3.5 rounded-[14px] flex items-center gap-3 text-[14px] font-medium cursor-pointer transition-colors">
+                          <svg class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                          </svg>
+                          Settings
+                        </button>
+                      </nav>
+                    </div>
+
+                    <div class="px-2 pt-3 border-t text-[12px]" style="border-color: var(--alkaa-divider); color: var(--alkaa-text-tertiary);">
+                      Thu, Dec 10 · v3.0
+                    </div>
+                  </div>
+                </aside>
+
+                <!-- PRIMARY SCROLLABLE CONTENT PANE -->
+                <div id="main-scroll" class="no-scrollbar flex-1 min-w-0 overflow-y-auto px-5 pt-2 pb-28">
+
+                  <!-- VIEW: HOME -->
+                  <div id="view-home" class="space-y-5">
+                    <header class="flex items-center justify-between pt-1">
+                      <div>
+                        <p class="text-[12px] font-medium uppercase tracking-[0.06em]" style="color: var(--alkaa-text-tertiary);">Thu, Dec 10</p>
+                        <h2 class="text-[26px] font-bold tracking-[-0.028em] leading-tight mt-0.5" style="color: var(--alkaa-text);">Welcome back</h2>
+                        <p id="header-summary" class="text-[12.5px] mt-0.5 tabular-nums" style="color: var(--alkaa-text-secondary);"></p>
+                      </div>
+
+                      <!-- Official Alkaa Logo (Shown on Compact & Foldable; Sidebar holds it on Desktop) -->
+                      <div id="home-header-logo" class="alkaa-logo-badge flex items-center justify-center shrink-0" aria-label="Alkaa">
+                        <img class="alkaa-logo-img w-full h-full object-contain block" alt="Alkaa" />
+                      </div>
+                    </header>
+
+                    <!-- Home Empty State (Shown when 0 user categories & 0 tasks) -->
+                    <div id="home-empty-state" class="hidden"></div>
+
+                    <!-- Category Bento Grid (2x2 on Compact, 4x1 on Medium/Expanded) -->
+                    <section id="home-categories-section" class="space-y-2.5">
+                      <div id="category-grid" class="grid grid-cols-2 gap-3"></div>
+
+                      <button id="home-all-categories-bar" onclick="openAllCategoriesScreen()" class="w-full alkaa-card alkaa-card-interactive rounded-[18px] px-4 py-3 flex items-center justify-between cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                          <div id="overflow-cat-dots" class="flex items-center -space-x-1.5"></div>
+                          <span id="more-cat-label" class="text-[12.5px] font-medium" style="color: var(--alkaa-text-secondary);"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[13px] font-semibold" style="color: var(--alkaa-accent);">
+                          <span>All categories</span>
+                          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 10h12M11 5l5 5-5 5"/>
+                          </svg>
+                        </div>
+                      </button>
+                    </section>
+
+                    <!-- Upcoming (Dated Tasks Only) -->
+                    <section id="home-upcoming-section" class="pt-1 space-y-4">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <h3 class="text-[20px] font-bold tracking-[-0.02em]" style="color: var(--alkaa-text);">Upcoming</h3>
+                          <span id="upcoming-count-badge" class="text-[12px] font-semibold px-2 py-0.5 rounded-full tabular-nums" style="background: var(--glass-chip-bg); color: var(--alkaa-text-secondary);"></span>
+                        </div>
+                      </div>
+                      <div id="upcoming-groups" class="space-y-4"></div>
+                    </section>
+                  </div>
+
+                  <!-- VIEW: ALL CATEGORIES -->
+                  <div id="view-all-categories" class="hidden space-y-5 screen-enter"></div>
+
+                  <!-- VIEW: SINGLE CATEGORY -->
+                  <div id="view-category" class="hidden space-y-5 screen-enter"></div>
+
+                  <!-- VIEW: FULL-SCREEN TASK DETAIL (Compact & Medium) -->
+                  <div id="view-task-detail" class="hidden space-y-4 screen-enter"></div>
+
+                  <!-- VIEW: SEARCH -->
+                  <div id="view-search" class="hidden space-y-4 pt-2">
+                    <h2 class="text-[26px] font-bold tracking-[-0.028em]" style="color: var(--alkaa-text);">Search</h2>
+                    <div class="alkaa-card rounded-[16px] px-3.5 py-2.5 flex items-center gap-2.5">
+                      <svg class="w-4 h-4 shrink-0" style="color: var(--alkaa-text-tertiary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+                      </svg>
+                      <input id="search-input" type="text" oninput="renderSearch()" placeholder="Search tasks or categories..." class="w-full bg-transparent text-[14px] focus:outline-none" style="color: var(--alkaa-text);" />
+                    </div>
+                    <div id="search-results" class="space-y-2.5"></div>
+                  </div>
+
+                  <!-- VIEW: SETTINGS (Centered readable max-width on Desktop + subtle dark dividers) -->
+                  <div id="view-settings" class="hidden pt-2">
+                    <div id="settings-container" class="space-y-5">
+                      <h2 class="text-[26px] font-bold tracking-[-0.028em]" style="color: var(--alkaa-text);">Settings</h2>
+
+                      <div class="space-y-2">
+                        <p class="text-[12px] font-semibold uppercase tracking-[0.06em] px-1" style="color: var(--alkaa-text-tertiary);">Features</p>
+                        <div class="alkaa-card rounded-[20px] overflow-hidden">
+                          <button onclick="openSheet('tracker')" class="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer">
+                            <div class="flex items-center gap-3">
+                              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--alkaa-accent-soft); color: var(--alkaa-accent);">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M18 20V10M12 20V4M6 20v-6"/>
+                                </svg>
+                              </span>
+                              <div>
+                                <p class="text-[14px] font-semibold" style="color: var(--alkaa-text);">Task Tracker</p>
+                                <p class="text-[12px]" style="color: var(--alkaa-text-secondary);">Completed tasks in the last 30 days</p>
+                              </div>
+                            </div>
+                            <svg class="w-4 h-4 shrink-0" style="color: var(--alkaa-text-tertiary);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="space-y-2">
+                        <p class="text-[12px] font-semibold uppercase tracking-[0.06em] px-1" style="color: var(--alkaa-text-tertiary);">Settings</p>
+                        <div class="alkaa-card alkaa-divide rounded-[20px] overflow-hidden">
+                          <button onclick="openThemeMenuDialog()" class="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer">
+                            <div class="flex items-center gap-3">
+                              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: rgba(126, 87, 194, 0.14); color: #7E57C2;">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                                </svg>
+                              </span>
+                              <div>
+                                <p class="text-[14px] font-semibold" style="color: var(--alkaa-text);">App theme</p>
+                                <p id="settings-theme-label" class="text-[12px]" style="color: var(--alkaa-text-secondary);">Light theme</p>
+                              </div>
+                            </div>
+                            <svg class="w-4 h-4 shrink-0" style="color: var(--alkaa-text-tertiary);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                          </button>
+
+                          <button onclick="openAboutScreen()" class="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer">
+                            <div class="flex items-center gap-3">
+                              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: rgba(66, 165, 245, 0.14); color: #42A5F5;">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>
+                                </svg>
+                              </span>
+                              <div>
+                                <p class="text-[14px] font-semibold" style="color: var(--alkaa-text);">About</p>
+                                <p class="text-[12px]" style="color: var(--alkaa-text-secondary);">Open-source KMP task manager</p>
+                              </div>
+                            </div>
+                            <svg class="w-4 h-4 shrink-0" style="color: var(--alkaa-text-tertiary);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                          </button>
+
+                          <div class="px-4 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: rgba(255, 112, 67, 0.14); color: #FF7043;">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/>
+                                </svg>
+                              </span>
+                              <div>
+                                <p class="text-[14px] font-semibold" style="color: var(--alkaa-text);">Open source libraries</p>
+                                <p class="text-[12px]" style="color: var(--alkaa-text-secondary);">Third-party licenses</p>
+                              </div>
+                            </div>
+                            <svg class="w-4 h-4 shrink-0" style="color: var(--alkaa-text-tertiary);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                          </div>
+
+                          <div class="px-4 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: rgba(38, 166, 154, 0.14); color: #26A69A;">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                  <path d="M9 12.2l2 2 4-4.2"/>
+                                </svg>
+                              </span>
+                              <div>
+                                <p class="text-[14px] font-semibold" style="color: var(--alkaa-text);">Privacy policy</p>
+                                <p class="text-[12px]" style="color: var(--alkaa-text-secondary);">Zero data collection promise</p>
+                              </div>
+                            </div>
+                            <svg class="w-4 h-4 shrink-0" style="color: var(--alkaa-text-tertiary);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>
+                          </div>
+
+                          <div class="px-4 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background: var(--glass-chip-bg); color: var(--alkaa-text-secondary);">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.2"/>
+                                </svg>
+                              </span>
+                              <p class="text-[14px] font-semibold" style="color: var(--alkaa-text);">Version</p>
+                            </div>
+                            <span class="text-[12.5px] font-medium tabular-nums" style="color: var(--alkaa-text-tertiary);">3.0.0</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Subtle Privacy Trust Footer -->
+                      <div class="flex items-center justify-center gap-2 pt-2 pb-1 text-[12px]" style="color: var(--alkaa-text-tertiary);">
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="background: rgba(38, 166, 154, 0.16); color: #26A69A;">
+                          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12.2l2 2 4-4.2"/>
+                          </svg>
+                        </span>
+                        <span>Stored locally on your device &middot; Zero data collected</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- VIEW: ABOUT SCREEN -->
+                  <div id="view-about" class="hidden pt-1 screen-enter"></div>
+
+                </div>
+
+                <!-- EXPANDED ONLY: Right Task Detail Inspector Pane (2-Pane List-Detail) -->
+                <aside id="expanded-detail-pane" class="hidden shrink-0 w-[372px] p-3.5 pl-1 flex flex-col">
+                  <div id="expanded-detail-content" class="detail-inspector-pane flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5"></div>
+                </aside>
+
+              </div>
+
+              <!-- COMPACT ONLY: Bottom Fade + Floating Liquid Glass Nav Bar + Detached "+" FAB -->
+              <div id="bottom-fade" class="pointer-events-none absolute bottom-0 inset-x-0 h-28 z-10 transition-opacity" style="background: var(--alkaa-bottom-fade);"></div>
+
+              <div id="undo-toast" class="pointer-events-none opacity-0 translate-y-3 transition-all duration-200 absolute bottom-[96px] left-5 right-5 z-30 flex justify-center">
+                <div class="pointer-events-auto liquid-glass-pill px-4 py-2.5 flex items-center gap-4 text-[13px] font-medium" style="color: var(--alkaa-text);">
+                  <span id="toast-msg">Task completed</span>
+                  <button onclick="undoLastComplete()" class="font-bold cursor-pointer" style="color: var(--alkaa-accent);">Undo</button>
+                </div>
+              </div>
+
+              <div id="bottom-nav-wrap" class="absolute bottom-5 inset-x-4 z-20 flex items-center gap-3">
+                <nav class="liquid-glass-pill flex-1 h-[60px] p-[5px] grid grid-cols-3 items-center relative" aria-label="Main navigation">
+                  <div id="nav-lens" class="liquid-lens" style="transform: translateX(0%);"></div>
+
+                  <button onclick="switchTab('home')" data-tab="home" class="nav-btn relative z-10 h-full flex flex-col items-center justify-center gap-0.5 rounded-full cursor-pointer transition-colors">
+                    <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/>
+                    </svg>
+                    <span class="text-[12px] font-semibold leading-none tracking-[-0.01em]">Home</span>
+                  </button>
+
+                  <button onclick="switchTab('search')" data-tab="search" class="nav-btn relative z-10 h-full flex flex-col items-center justify-center gap-0.5 rounded-full cursor-pointer transition-colors">
+                    <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+                    </svg>
+                    <span class="text-[12px] font-medium leading-none tracking-[-0.01em]">Search</span>
+                  </button>
+
+                  <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn relative z-10 h-full flex flex-col items-center justify-center gap-0.5 rounded-full cursor-pointer transition-colors">
+                    <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                    </svg>
+                    <span class="text-[12px] font-medium leading-none tracking-[-0.01em]">Settings</span>
+                  </button>
+                </nav>
+
+                <button onclick="openSheet('addTask')" aria-label="Add Task" class="liquid-glass-fab shrink-0 flex items-center justify-center cursor-pointer">
+                  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Home Indicator (Compact & Medium Only) -->
+              <div id="home-indicator" class="pointer-events-none absolute bottom-1.5 inset-x-0 z-20 flex justify-center">
+                <div class="w-32 h-1 rounded-full opacity-25" style="background: var(--alkaa-text);"></div>
+              </div>
+
+              <!-- Adaptive Modal Container: Bottom Sheet on Compact, Centered Dialog on Medium & Expanded! -->
+              <div id="sheet-backdrop" onclick="closeSheet()" class="hidden absolute inset-0 z-30 bg-black/38 backdrop-blur-[2.5px]"></div>
+              <div id="sheet-container" class="hidden absolute z-40 overflow-y-auto no-scrollbar">
+                <div id="sheet-content"></div>
+              </div>
+
+              <!-- Secondary Dialog Overlay (DateTimePicker / Recurring / Icon Picker / App Theme / Delete Confirm) -->
+              <div id="dialog-backdrop" onclick="closeDialog()" class="hidden absolute inset-0 z-50 bg-black/45 backdrop-blur-[3px] flex items-center justify-center p-5">
+                <div id="dialog-box" onclick="event.stopPropagation()" class="glass-dialog dialog-enter w-full max-w-[340px] rounded-[26px] p-5"></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adaptive Breakpoint Reference Strip Below Viewport -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 text-xs space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-[var(--foreground)]">Compact · Phone (&lt; 600dp)</span>
+          <span class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Single Pane</span>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">
+          Floating bottom Liquid Glass nav pill + detached circular <code>+</code> FAB. 2×2 category cards, stacked Upcoming cards, full-screen push for Category &amp; Task Detail, and bottom sheets for creation.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 text-xs space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-[var(--foreground)]">Medium · Foldable / Tablet (600–839dp)</span>
+          <span class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Nav Rail</span>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">
+          Follows Material 3 Adaptive: vertical floating Liquid Glass <strong>Navigation Rail</strong> on the left (<strong>Home · Categories · Search · Settings</strong>) with thumb-reachable <code>+</code> FAB at bottom, Alkaa emblem in header, 4-column category strip, 2-column task cards, and <strong>centered dialogs</strong>.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 text-xs space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-[var(--foreground)]">Expanded · Desktop / Wide Tablet (≥ 840dp)</span>
+          <span class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">2-Pane</span>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">
+          Minimal floating Liquid Glass <strong>Sidebar</strong> (Alkaa brand, <code>+ New Task</code>, <strong>Home · Categories · Search · Settings</strong>) paired with a <strong>2-pane List–Detail</strong> workspace for tasks and a balanced centered column for Settings.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================
+    // Official Alkaa Logo Asset & Domain Data
+    // =========================================
+    const ALKAA_LOGO_DATA_URI = 'data:image/png;base64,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';
+
+    const CATEGORY_COLORS = [
+      { name: 'Purple', hex: '#7E57C2' },
+      { name: 'Pink',   hex: '#EC407A' },
+      { name: 'Red',    hex: '#EF5350' },
+      { name: 'Orange', hex: '#FF7043' },
+      { name: 'Yellow', hex: '#FFCA28' },
+      { name: 'Green',  hex: '#9CCC65' },
+      { name: 'Blue',   hex: '#42A5F5' },
+      { name: 'Teal',   hex: '#26A69A' }
+    ];
+
+    const CATEGORY_ICONS = [
+      { id: 'bookmark',  label: 'Bookmark',  svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>` },
+      { id: 'briefcase', label: 'Work',      svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 12h18"/></svg>` },
+      { id: 'star',      label: 'Personal',  svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.2 6.8 19l1-5.8-4.3-4.1 5.9-.8L12 3z"/></svg>` },
+      { id: 'bag',       label: 'Shopping',  svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 016 0v1"/></svg>` },
+      { id: 'heart',     label: 'Health',    svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.6-9-8.5C1.4 8.3 3.5 5 6.8 5c2 0 3.6 1.1 5.2 2.8C13.6 6.1 15.2 5 17.2 5c3.3 0 5.4 3.3 3.8 6.5C19 15.4 12 20 12 20z"/></svg>` },
+      { id: 'card',      label: 'Finance',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>` },
+      { id: 'book',      label: 'Reading',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v17H6.5A2.5 2.5 0 004 22V5.5z"/><path d="M4 18.5A2.5 2.5 0 016.5 16H20"/></svg>` },
+      { id: 'home',      label: 'Home',      svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg>` },
+      { id: 'globe',     label: 'Travel',    svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>` },
+      { id: 'dumbbell',  label: 'Fitness',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>` },
+      { id: 'code',      label: 'Dev',       svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>` },
+      { id: 'music',     label: 'Music',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>` },
+      { id: 'bulb',      label: 'Ideas',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0012 3z"/></svg>` },
+      { id: 'car',       label: 'Errands',   svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></svg>` },
+      { id: 'plane',     label: 'Trips',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>` },
+      { id: 'gift',      label: 'Gifts',     svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8"/><path d="M12 8H8.5a2.5 2.5 0 010-5C10.5 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 000-5C13.5 3 12 8 12 8z"/></svg>` }
+    ];
+
+    const INBOX_ICON_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5.4 6.5l-1.4 6.5v5a2 2 0 002 2h12a2 2 0 002-2v-5l-1.4-6.5A2 2 0 0016.6 5H7.4a2 2 0 00-2 1.5z"/></svg>`;
+
+    const REPEAT_INTERVALS = [
+      { id: 'NEVER',   label: 'Never',       short: null },
+      { id: 'HOURLY',  label: 'Every hour',  short: 'Hourly' },
+      { id: 'DAILY',   label: 'Every day',   short: 'Daily' },
+      { id: 'WEEKLY',  label: 'Every week',  short: 'Weekly' },
+      { id: 'MONTHLY', label: 'Every month', short: 'Monthly' },
+      { id: 'YEARLY',  label: 'Every year',  short: 'Yearly' }
+    ];
+
+    const THEME_OPTIONS = [
+      { id: 'light',  label: 'Light theme',    desc: 'Bright airy Liquid Glass' },
+      { id: 'dark',   label: 'Dark theme',     desc: 'Deep obsidian frosted glass' },
+      { id: 'system', label: 'System default', desc: 'Matches your device appearance' }
+    ];
+
+    function getIconSvg(iconId, isUncategorized = false) {
+      if (isUncategorized) return INBOX_ICON_SVG;
+      const found = CATEGORY_ICONS.find(i => i.id === iconId);
+      return found ? found.svg : CATEGORY_ICONS[0].svg;
+    }
+
+    let categories = [
+      { id: 'work',     name: 'Work',          color: '#42A5F5', iconId: 'briefcase', pinned: true,  doneCount: 4, isUncategorized: false },
+      { id: 'personal', name: 'Personal',      color: '#7E57C2', iconId: 'star',      pinned: true,  doneCount: 3, isUncategorized: false },
+      { id: 'shopping', name: 'Shopping List', color: '#9CCC65', iconId: 'bag',       pinned: true,  doneCount: 2, isUncategorized: false },
+      { id: 'none',     name: 'No Category',   color: '#64748B', iconId: 'inbox',     pinned: true,  doneCount: 1, isUncategorized: true },
+      { id: 'health',   name: 'Health',        color: '#26A69A', iconId: 'heart',     pinned: false, doneCount: 5, isUncategorized: false },
+      { id: 'finance',  name: 'Finance',       color: '#FF7043', iconId: 'card',      pinned: false, doneCount: 1, isUncategorized: false },
+      { id: 'reading',  name: 'Reading',       color: '#EC407A', iconId: 'book',      pinned: false, doneCount: 2, isUncategorized: false }
+    ];
+
+    const TODAY_ISO = '2026-12-10';
+    const TOMORROW_ISO = '2026-12-11';
+
+    let tasks = [
+      {
+        id: 1,
+        title: 'Finalize Alkaa design tokens',
+        description: 'Verify Liquid Glass rim highlights and contrast ratios across Light & Dark themes.',
+        categoryId: 'work',
+        dueIsoDate: '2026-12-10',
+        dueTime: '14:00',
+        urgent: true,
+        repeat: 'WEEKLY',
+        createdAt: 'Dec 8, 2026',
+        completed: false
+      },
+      {
+        id: 2,
+        title: 'Pick up oat milk & espresso beans',
+        description: 'Local roaster closes at 19:00 — ask for medium roast.',
+        categoryId: 'shopping',
+        dueIsoDate: '2026-12-10',
+        dueTime: '18:30',
+        urgent: false,
+        repeat: 'NEVER',
+        createdAt: 'Dec 10, 2026',
+        completed: false
+      },
+      {
+        id: 3,
+        title: 'Sync with design team on KMP icons',
+        description: 'Review Compose Multiplatform vector asset pipeline for Android & iOS.',
+        categoryId: 'work',
+        dueIsoDate: '2026-12-11',
+        dueTime: '10:30',
+        urgent: false,
+        repeat: 'NEVER',
+        createdAt: 'Dec 9, 2026',
+        completed: false
+      },
+      {
+        id: 4,
+        title: 'Renew passport & check travel docs',
+        description: 'Bring printed confirmation form and 2 recent photos.',
+        categoryId: 'personal',
+        dueIsoDate: '2026-12-13',
+        dueTime: '09:00',
+        urgent: false,
+        repeat: 'NEVER',
+        createdAt: 'Dec 5, 2026',
+        completed: false
+      },
+      {
+        id: 5,
+        title: 'Evening 5km run by the park',
+        description: 'Stretch for 10 min before heading out.',
+        categoryId: 'health',
+        dueIsoDate: '2026-12-10',
+        dueTime: '19:45',
+        urgent: false,
+        repeat: 'DAILY',
+        createdAt: 'Dec 1, 2026',
+        completed: false
+      },
+      {
+        id: 6,
+        title: 'Organize camera roll & backup albums',
+        description: 'Sort autumn trip photos before uploading to cloud archive.',
+        categoryId: 'personal',
+        dueIsoDate: null,
+        dueTime: null,
+        urgent: false,
+        repeat: 'NEVER',
+        createdAt: 'Dec 6, 2026',
+        completed: false
+      },
+      {
+        id: 7,
+        title: 'Compare mechanical keyboard switches',
+        description: 'Check tactile low-profile options for quiet typing.',
+        categoryId: null,
+        dueIsoDate: null,
+        dueTime: null,
+        urgent: false,
+        repeat: 'NEVER',
+        createdAt: 'Dec 9, 2026',
+        completed: false
+      },
+      {
+        id: 8,
+        title: 'Call internet provider about fiber upgrade',
+        description: '',
+        categoryId: null,
+        dueIsoDate: '2026-12-11',
+        dueTime: '15:00',
+        urgent: false,
+        repeat: 'NEVER',
+        createdAt: 'Dec 10, 2026',
+        completed: false
+      },
+      {
+        id: 9,
+        title: 'Braided USB-C 2m cable',
+        description: null,
+        categoryId: 'shopping',
+        dueIsoDate: null,
+        dueTime: null,
+        urgent: false,
+        repeat: 'NEVER',
+        createdAt: 'Dec 7, 2026',
+        completed: false
+      }
+    ];
+
+    // App State
+    let viewportMode = 'compact'; // 'compact' | 'medium' | 'expanded'
+    let dataMode = 'populated'; // 'populated' | 'empty'
+    let savedPopulatedSnapshot = null;
+    let themePreference = 'light';
+    let currentTheme = 'light';
+    let baseCompletedToday = 2;
+    let activeTab = 'home'; // 'home' | 'categories' | 'search' | 'settings'
+    const COMPACT_TABS = ['home', 'search', 'settings'];
+    const LARGE_TABS = ['home', 'categories', 'search', 'settings'];
+    let currentScreen = 'root'; // 'root' | 'allCategories' | 'category' | 'detail'
+    let currentCategoryScreenId = null;
+    let categoryBackTarget = 'root';
+    let currentDetailTaskId = 1; // Pre-selected for Expanded 2-pane inspector!
+    let detailBackTarget = 'root';
+    let lastCompletedTaskId = null;
+    let toastTimer = null;
+    let activeSheetType = null;
+
+    let addDraft = { title: '', categoryId: null, dueIsoDate: null, dueTime: null, repeat: 'NEVER' };
+    let catDraft = { editingId: null, name: '', color: CATEGORY_COLORS[0].hex, iconId: 'bookmark', returnToSheet: null };
+    let pickerState = { step: 'DATE', isoDate: '2026-12-11', hour: 14, minute: 0, onConfirm: null };
+
+    // =========================================
+    // Helpers
+    // =========================================
+    function hexToRgba(hex, alpha) {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getCategory(catId) {
+      if (!catId || catId === 'none') return categories.find(c => c.id === 'none');
+      return categories.find(c => c.id === catId) || categories.find(c => c.id === 'none');
+    }
+
+    function taskMatchesCategory(task, catId) {
+      if (catId === 'none' || catId === null) return !task.categoryId || task.categoryId === 'none';
+      return task.categoryId === catId;
+    }
+
+    function getDueGroup(task) {
+      if (!task.dueIsoDate) return 'none';
+      if (task.dueIsoDate <= TODAY_ISO) return 'today';
+      if (task.dueIsoDate === TOMORROW_ISO) return 'tomorrow';
+      return 'next';
+    }
+
+    function formatIsoDateShort(iso) {
+      if (!iso) return null;
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function formatAlarmDisplay(iso, time) {
+      if (!iso) return null;
+      const label = iso === TODAY_ISO ? 'Today' : iso === TOMORROW_ISO ? 'Tomorrow' : formatIsoDateShort(iso);
+      return time ? `${label} · ${time}` : label;
+    }
+
+    function formatShortDueBadge(task) {
+      if (!task.dueIsoDate) return null;
+      const g = getDueGroup(task);
+      if (g === 'today') return task.dueTime || 'Today';
+      if (g === 'tomorrow') return task.dueTime ? `Tomorrow · ${task.dueTime}` : 'Tomorrow';
+      return formatIsoDateShort(task.dueIsoDate);
+    }
+
+    function getRepeatObj(id) {
+      return REPEAT_INTERVALS.find(r => r.id === id) || REPEAT_INTERVALS[0];
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function renderSheetHeader(title, onCloseExpr = 'closeSheet()') {
+      return `
+        <div class="grid grid-cols-[34px_1fr_34px] items-center mb-4">
+          <span></span>
+          <h3 class="text-center text-[16px] font-semibold tracking-[-0.015em]" style="color: var(--alkaa-text);">${escapeHtml(title)}</h3>
+          <button
+            type="button"
+            onclick="${onCloseExpr}"
+            aria-label="Close"
+            class="liquid-glass-btn w-[32px] h-[32px] rounded-full flex items-center justify-center cursor-pointer justify-self-end"
+            style="color: var(--alkaa-text-secondary);"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+            </svg>
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================
+    // Viewport Switcher (Compact / Medium / Expanded)
+    // =========================================
+    function setViewport(mode) {
+      viewportMode = mode;
+      document.getElementById('device-root').setAttribute('data-viewport', mode);
+
+      // If transitioning to Compact while on the Categories tab, show All Categories screen gracefully
+      if (mode === 'compact' && currentScreen === 'root' && activeTab === 'categories') {
+        activeTab = 'home';
+        currentScreen = 'allCategories';
+      }
+      // If transitioning to Medium/Expanded while on pushed allCategories, promote it to the Categories tab
+      if (mode !== 'compact' && currentScreen === 'allCategories') {
+        currentScreen = 'root';
+        activeTab = 'categories';
+      }
+
+      // If transitioning to Expanded while on full-screen Task Detail, pop back to list + show in right pane
+      if (mode === 'expanded' && currentScreen === 'detail') {
+        currentScreen = detailBackTarget;
+      }
+      if (mode === 'expanded' && !currentDetailTaskId && tasks.length > 0) {
+        currentDetailTaskId = tasks[0].id;
+      }
+
+      const activeCls = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+      const inactiveCls = 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      ['compact', 'medium', 'expanded'].forEach(v => {
+        const btn = document.getElementById('vp-' + v);
+        btn.className = `px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${mode === v ? activeCls : inactiveCls}`;
+      });
+
+      // Re-position open modal sheet/dialog cleanly when resizing
+      if (activeSheetType) positionSheetContainer();
+
+      renderAll();
+    }
+
+    // =========================================
+    // Navigation
+    // =========================================
+    function goHome() {
+      closeDialog();
+      closeSheet();
+      currentScreen = 'root';
+      activeTab = 'home';
+      renderAll();
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tabId) {
+      closeDialog();
+      closeSheet();
+      currentScreen = 'root';
+      activeTab = tabId;
+      renderAll();
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAllCategoriesScreen() {
+      closeDialog();
+      closeSheet();
+      if (viewportMode !== 'compact') {
+        currentScreen = 'root';
+        activeTab = 'categories';
+      } else {
+        currentScreen = 'allCategories';
+      }
+      renderAll();
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openCategoryScreen(catId) {
+      closeDialog();
+      closeSheet();
+      const fromCategories = currentScreen === 'allCategories' || (currentScreen === 'root' && activeTab === 'categories');
+      categoryBackTarget = fromCategories ? 'allCategories' : 'root';
+      currentCategoryScreenId = catId || 'none';
+      currentScreen = 'category';
+      renderAll();
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openTaskDetail(taskId) {
+      closeDialog();
+      closeSheet();
+      currentDetailTaskId = taskId;
+      if (viewportMode === 'expanded') {
+        // 2-pane List-Detail: stay on current list & update right inspector pane live!
+        renderAll();
+      } else {
+        detailBackTarget = currentScreen === 'category' ? 'category' : 'root';
+        currentScreen = 'detail';
+        renderAll();
+        document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'instant' });
+      }
+    }
+
+    function clearInspectorSelection() {
+      currentDetailTaskId = null;
+      renderAll();
+    }
+
+    function openAboutScreen() {
+      closeDialog();
+      closeSheet();
+      activeTab = 'settings';
+      currentScreen = 'about';
+      renderAll();
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function navigateBack() {
+      if (currentScreen === 'detail') {
+        currentScreen = detailBackTarget;
+      } else if (currentScreen === 'about') {
+        currentScreen = 'root';
+        activeTab = 'settings';
+      } else if (currentScreen === 'category') {
+        if (categoryBackTarget === 'allCategories' && viewportMode !== 'compact') {
+          currentScreen = 'root';
+          activeTab = 'categories';
+        } else {
+          currentScreen = categoryBackTarget;
+        }
+      } else {
+        currentScreen = 'root';
+      }
+      renderAll();
+    }
+
+    // =========================================
+    // Master Adaptive Render
+    // =========================================
+    function renderAll() {
+      const isCompact = viewportMode === 'compact';
+      const isMedium = viewportMode === 'medium';
+      const isExpanded = viewportMode === 'expanded';
+
+      // Device Chrome
+      document.getElementById('chrome-compact').classList.toggle('hidden', !isCompact);
+      document.getElementById('chrome-medium').classList.toggle('hidden', !isMedium);
+      document.getElementById('chrome-expanded').classList.toggle('hidden', !isExpanded);
+      document.getElementById('home-indicator').classList.toggle('hidden', isExpanded);
+      // Logo placement: Compact -> Welcome back header | Medium (Foldable) -> Welcome back header | Expanded (Desktop) -> Sidebar only
+      document.getElementById('home-header-logo').classList.toggle('hidden', isExpanded);
+
+      // Adaptive Navigation Chrome
+      document.getElementById('medium-rail').classList.toggle('hidden', !isMedium);
+      document.getElementById('expanded-sidebar').classList.toggle('hidden', !isExpanded);
+
+      // Show/Hide Medium Rail "+" FAB (Hidden on Category, Detail & About screens)
+      document.getElementById('medium-fab').classList.toggle('invisible', currentScreen === 'category' || currentScreen === 'detail' || currentScreen === 'about');
+
+      // Show/Hide Expanded Right Detail Pane (Hidden on Settings, About, and when 0 tasks exist)
+      const hasAnyTasks = tasks.length > 0;
+      const showRightPane = isExpanded && hasAnyTasks && !(currentScreen === 'root' && activeTab === 'settings') && currentScreen !== 'about';
+      document.getElementById('expanded-detail-pane').classList.toggle('hidden', !showRightPane);
+
+      // Settings container width: centered readable column on Desktop/Foldable so items don't over-stretch
+      const settingsContainer = document.getElementById('settings-container');
+      settingsContainer.className = isCompact ? 'space-y-5' : 'space-y-5 max-w-[560px] mx-auto';
+
+      // Compact Bottom Nav Bar visibility
+      const showCompactBottomBar = isCompact && currentScreen === 'root';
+      document.getElementById('bottom-nav-wrap').classList.toggle('hidden', !showCompactBottomBar);
+      document.getElementById('bottom-fade').classList.toggle('hidden', !showCompactBottomBar);
+
+      // Toast bottom position
+      const toast = document.getElementById('undo-toast');
+      toast.style.bottom = showCompactBottomBar ? '96px' : '24px';
+
+      // Scroll container padding
+      const scrollEl = document.getElementById('main-scroll');
+      scrollEl.classList.toggle('pb-28', showCompactBottomBar);
+      scrollEl.classList.toggle('pb-10', !showCompactBottomBar);
+      scrollEl.classList.toggle('px-5', isCompact);
+      scrollEl.classList.toggle('px-6', !isCompact);
+      scrollEl.classList.toggle('pt-2', isCompact);
+      scrollEl.classList.toggle('pt-4', !isCompact);
+
+      // Category Grid columns on Home (2x2 on Compact, 4x1 on Medium & Expanded!)
+      const catGrid = document.getElementById('category-grid');
+      catGrid.className = isCompact ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-4 gap-3';
+
+      // Reset views
+      const views = ['view-home', 'view-all-categories', 'view-category', 'view-task-detail', 'view-search', 'view-settings', 'view-about'];
+      views.forEach(id => document.getElementById(id).classList.add('hidden'));
+
+      const ambientTint = document.getElementById('ambient-tint');
+
+      if (currentScreen === 'root') {
+        ambientTint.style.opacity = '0';
+        if (activeTab === 'home') {
+          document.getElementById('view-home').classList.remove('hidden');
+          renderHeaderStats();
+          renderHomeCategories();
+          renderUpcoming();
+        } else if (activeTab === 'categories') {
+          document.getElementById('view-all-categories').classList.remove('hidden');
+          renderAllCategoriesScreen(true);
+        } else if (activeTab === 'search') {
+          document.getElementById('view-search').classList.remove('hidden');
+          renderSearch();
+        } else {
+          document.getElementById('view-settings').classList.remove('hidden');
+          document.getElementById('settings-theme-label').textContent = getThemePreferenceLabel();
+        }
+      } else if (currentScreen === 'allCategories') {
+        document.getElementById('view-all-categories').classList.remove('hidden');
+        ambientTint.style.opacity = '0';
+        renderAllCategoriesScreen(false);
+      } else if (currentScreen === 'category') {
+        document.getElementById('view-category').classList.remove('hidden');
+        const cat = getCategory(currentCategoryScreenId);
+        ambientTint.style.background = `radial-gradient(circle at 50% 0%, ${hexToRgba(cat.color, currentTheme === 'dark' ? 0.25 : 0.19)} 0%, transparent 75%)`;
+        ambientTint.style.opacity = '1';
+        renderCategoryScreen();
+      } else if (currentScreen === 'detail') {
+        document.getElementById('view-task-detail').classList.remove('hidden');
+        const task = tasks.find(t => t.id === currentDetailTaskId);
+        if (task) {
+          const cat = getCategory(task.categoryId);
+          ambientTint.style.background = `radial-gradient(circle at 50% 0%, ${hexToRgba(cat.color, currentTheme === 'dark' ? 0.22 : 0.16)} 0%, transparent 72%)`;
+          ambientTint.style.opacity = '1';
+        }
+        renderFullTaskDetailScreen();
+      } else if (currentScreen === 'about') {
+        document.getElementById('view-about').classList.remove('hidden');
+        ambientTint.style.opacity = '0';
+        renderAboutScreen();
+      }
+
+      if (showRightPane) {
+        renderExpandedDetailPane();
+      }
+
+      renderNavState();
+    }
+
+    // =========================================
+    // About Screen (Elevated Liquid Glass Version of About.kt)
+    // =========================================
+    function renderAboutScreen() {
+      const el = document.getElementById('view-about');
+      const wrapCls = viewportMode === 'compact' ? 'space-y-4' : 'space-y-4 max-w-[580px] mx-auto';
+
+      el.innerHTML = `
+        <div class="${wrapCls}">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between">
+            <button onclick="navigateBack()" class="liquid-glass-btn rounded-full pl-2.5 pr-3.5 py-2 flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer" style="color: var(--alkaa-text);">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.5 5L7.5 10l5 5"/>
+              </svg>
+              Settings
+            </button>
+            <span class="text-[12px] font-semibold px-3 py-1.5 rounded-full tabular-nums" style="background: var(--glass-chip-bg); color: var(--alkaa-text-secondary);">
+              v3.0.0
+            </span>
+          </div>
+
+          <!-- Breathing Aurora Liquid Glass Hero Banner -->
+          <div class="about-hero rounded-[28px] px-6 py-8 text-center text-white flex flex-col items-center">
+            <div class="relative z-10 w-[62px] h-[62px] rounded-full p-1 mb-3.5" style="background: rgba(255, 255, 255, 0.22); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.55);">
+              <img src="${ALKAA_LOGO_DATA_URI}" class="w-full h-full rounded-full object-contain block" alt="Alkaa" />
+            </div>
+
+            <h2 class="relative z-10 text-[34px] font-bold tracking-[-0.03em] leading-none">alkaa</h2>
+
+            <div class="relative z-10 mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[12.5px] font-medium"
+              style="background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.28);">
+              <span class="opacity-85">/ˈɑl.kɑː/</span>
+              <span class="opacity-50">·</span>
+              <span>Finnish for &ldquo;to begin&rdquo;</span>
+            </div>
+          </div>
+
+          <!-- Story Section (Directly on Canvas Background for Clean Editorial Breathing Room) -->
+          <div class="px-1.5 pt-1 space-y-2.5">
+            <h3 class="text-[17px] font-bold tracking-[-0.018em]" style="color: var(--alkaa-text);">Built to keep life simple</h3>
+            <p class="text-[13.5px] leading-relaxed" style="color: var(--alkaa-text-secondary);">
+              Alkaa started as a personal playground to explore modern Android architecture and libraries &mdash; and grew into a calm, focused to-do list made to simplify your day.
+            </p>
+            <p class="text-[13.5px] leading-relaxed" style="color: var(--alkaa-text-secondary);">
+              Powered by Kotlin and Compose Multiplatform, it runs natively across your devices. Whether you&rsquo;re here to stay organized or curious about the code, feel free to explore, fork, and contribute.
+            </p>
+          </div>
+
+          <!-- Dedicated Privacy Card (Soft Blue-Teal Frosted Surface + Aligned 3-Column Strip) -->
+          <div class="about-privacy-card rounded-[22px] p-4 sm:p-5 space-y-3.5">
+            <!-- Inline Flush-Left Header (Zero offset misalignment) -->
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+                style="background: rgba(38, 166, 154, 0.18); color: ${currentTheme === 'dark' ? '#5ED4C8' : '#167E73'};">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12.2l2 2 4-4.2"/>
+                </svg>
+              </span>
+              <h3 class="text-[15.5px] font-bold tracking-[-0.015em]" style="color: var(--alkaa-text);">Private by design</h3>
+            </div>
+
+            <!-- Full-Width Aligned Description -->
+            <p class="text-[13.5px] leading-relaxed" style="color: var(--alkaa-text-secondary);">
+              Everything you create stays right on your device. Alkaa never collects, logs, or sends your information anywhere.
+            </p>
+
+            <!-- Equal-Width 3-Column Reassurance Strip (Zero ragged wrapping on Phone) -->
+            <div class="grid grid-cols-3 gap-2 pt-0.5">
+              <div class="about-privacy-pill py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 text-center">
+                <svg class="w-4 h-4 shrink-0" style="color: ${currentTheme === 'dark' ? '#5ED4C8' : '#167E73'};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/>
+                </svg>
+                <span class="text-[12px] font-semibold leading-tight" style="color: var(--alkaa-text);">On-device</span>
+              </div>
+
+              <div class="about-privacy-pill py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 text-center">
+                <svg class="w-4 h-4 shrink-0" style="color: ${currentTheme === 'dark' ? '#5ED4C8' : '#167E73'};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><path d="M1 1l22 22"/>
+                </svg>
+                <span class="text-[12px] font-semibold leading-tight" style="color: var(--alkaa-text);">No tracking</span>
+              </div>
+
+              <div class="about-privacy-pill py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 text-center">
+                <svg class="w-4 h-4 shrink-0" style="color: ${currentTheme === 'dark' ? '#5ED4C8' : '#167E73'};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>
+                </svg>
+                <span class="text-[12px] font-semibold leading-tight" style="color: var(--alkaa-text);">No account</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Standalone GitHub Primary CTA + Subtle Report Link (Directly on Canvas) -->
+          <div class="pt-1 space-y-2.5">
+            <a
+              href="https://github.com/igorescodro/alkaa"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="liquid-glass-cta w-full py-3.5 px-4 rounded-full flex items-center justify-center gap-2.5 text-[14px] font-semibold no-underline"
+            >
+              <!-- Authentic GitHub Mark -->
+              <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span>Visit project on GitHub</span>
+              <svg class="w-4 h-4 opacity-80 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 13L13 7M8 7h5v5"/>
+              </svg>
+            </a>
+
+            <div class="flex justify-center">
+              <a
+                href="https://github.com/igorescodro/alkaa/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 py-2 px-3 rounded-full text-[13px] font-semibold no-underline transition hover:opacity-80"
+                style="color: var(--alkaa-accent);"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>
+                </svg>
+                <span>Report an issue or suggest a feature</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Warm Creator Sign-off -->
+          <p class="text-center text-[12.5px] pt-1 pb-2" style="color: var(--alkaa-text-tertiary);">
+            Made by <span class="font-semibold" style="color: var(--alkaa-text-secondary);">Igor Escodro</span> · Thanks for using Alkaa!
+          </p>
+        </div>
+      `;
+    }
+
+    // =========================================
+    // Reusable KuvioEmptyState Component
+    // =========================================
+    function renderEmptyState({
+      iconSvg,
+      title,
+      description,
+      accentHex = null,
+      primaryLabel = null,
+      primaryOnClick = null,
+      secondaryLabel = null,
+      secondaryOnClick = null,
+      compact = false
+    }) {
+      const isDark = currentTheme === 'dark';
+      const iconBg = accentHex
+        ? hexToRgba(accentHex, isDark ? 0.22 : 0.14)
+        : 'var(--alkaa-accent-soft)';
+      const iconColor = accentHex || 'var(--alkaa-accent)';
+      const padCls = compact ? 'py-7 px-4' : (viewportMode === 'compact' ? 'py-14 px-4' : 'py-20 px-6');
+
+      return `
+        <div class="flex flex-col items-center justify-center text-center ${padCls} col-span-full">
+          <div class="w-16 h-16 rounded-[20px] flex items-center justify-center mb-4 shrink-0" style="background: ${iconBg}; color: ${iconColor};">
+            ${iconSvg}
+          </div>
+          <h3 class="${compact ? 'text-[16px] font-semibold' : 'text-[20px] font-bold'} tracking-[-0.02em] leading-snug" style="color: var(--alkaa-text);">
+            ${escapeHtml(title)}
+          </h3>
+          ${description ? `
+            <p class="text-[14px] leading-relaxed mt-1.5 max-w-[280px]" style="color: var(--alkaa-text-secondary);">
+              ${escapeHtml(description)}
+            </p>
+          ` : ''}
+          ${primaryLabel || secondaryLabel ? `
+            <div class="flex flex-col items-center gap-2.5 mt-5">
+              ${primaryLabel ? `
+                <button type="button" onclick="${primaryOnClick}"
+                  class="liquid-glass-cta min-h-[48px] px-5 py-3 rounded-[16px] inline-flex items-center justify-center gap-2 text-[14px] font-semibold cursor-pointer">
+                  <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  ${escapeHtml(primaryLabel)}
+                </button>
+              ` : ''}
+              ${secondaryLabel ? `
+                <button type="button" onclick="${secondaryOnClick}"
+                  class="px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer transition hover:opacity-80"
+                  style="color: var(--alkaa-accent);">
+                  ${escapeHtml(secondaryLabel)}
+                </button>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================
+    // Home Rendering
+    // =========================================
+    function renderHeaderStats() {
+      const todayTasks = tasks.filter(t => getDueGroup(t) === 'today');
+      const todayLeft = todayTasks.filter(t => !t.completed).length;
+      const todayDone = baseCompletedToday + todayTasks.filter(t => t.completed).length;
+
+      document.getElementById('header-summary').textContent =
+        tasks.length === 0 && todayDone === 0
+          ? 'Nothing due today'
+          : (todayLeft === 0
+              ? `All clear today · ${todayDone} completed`
+              : `${todayLeft} due today · ${todayDone} done`);
+    }
+
+    function renderCategoryCard(cat) {
+      const isDark = currentTheme === 'dark';
+      const openTasks = tasks.filter(t => taskMatchesCategory(t, cat.id) && !t.completed);
+      const todayCount = openTasks.filter(t => getDueGroup(t) === 'today').length;
+
+      const bayBg = cat.isUncategorized
+        ? (isDark ? 'rgba(148, 163, 184, 0.10)' : 'rgba(100, 116, 139, 0.08)')
+        : (isDark
+            ? `linear-gradient(155deg, ${hexToRgba(cat.color, 0.25)} 0%, ${hexToRgba(cat.color, 0.10)} 100%)`
+            : `linear-gradient(155deg, ${hexToRgba(cat.color, 0.20)} 0%, ${hexToRgba(cat.color, 0.08)} 100%)`);
+
+      const iconBg = isDark ? hexToRgba(cat.color, 0.25) : hexToRgba(cat.color, 0.18);
+      const subtitle = todayCount > 0
+        ? `${todayCount} due today`
+        : (openTasks.length > 0 ? `${openTasks.length} open` : 'All clear');
+
+      return `
+        <button
+          onclick="openCategoryScreen('${cat.id}')"
+          class="alkaa-card alkaa-card-interactive rounded-[22px] p-2 pb-2.5 text-left cursor-pointer flex flex-col min-w-0"
+        >
+          <div class="cat-bay ${cat.isUncategorized ? 'cat-bay-dashed' : ''} w-full px-3 py-2.5 flex flex-col justify-between min-h-[68px]" style="background: ${bayBg};">
+            <div class="flex items-start justify-between gap-1">
+              <span class="w-8 h-8 rounded-[11px] flex items-center justify-center shrink-0" style="background: ${iconBg}; color: ${cat.color};">
+                ${getIconSvg(cat.iconId, cat.isUncategorized)}
+              </span>
+              <span class="text-[22px] font-bold leading-none tabular-nums tracking-tight" style="color: var(--alkaa-text);">
+                ${openTasks.length}
+              </span>
+            </div>
+
+            <p class="text-[12px] font-medium mt-2 truncate" style="color: var(--alkaa-text-secondary);">
+              ${subtitle}
+            </p>
+          </div>
+
+          <div class="pt-2 px-1 flex items-center justify-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: ${cat.color}; ${cat.isUncategorized ? 'opacity:0.65;' : ''}"></span>
+            <span class="text-[13px] font-semibold truncate tracking-[-0.01em]" style="color: var(--alkaa-text);">${escapeHtml(cat.name)}</span>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderHomeCategories() {
+      const userCats = categories.filter(c => !c.isUncategorized);
+      const isCompletelyEmpty = userCats.length === 0 && tasks.length === 0;
+      const emptyEl = document.getElementById('home-empty-state');
+      const catSection = document.getElementById('home-categories-section');
+      const upcomingSection = document.getElementById('home-upcoming-section');
+
+      if (isCompletelyEmpty) {
+        catSection.classList.add('hidden');
+        upcomingSection.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        emptyEl.innerHTML = renderEmptyState({
+          iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>`,
+          title: 'Ready when you are',
+          description: 'Create your first category to organize tasks, or tap + anytime to add one.',
+          primaryLabel: 'Create category',
+          primaryOnClick: `openSheet('categoryForm')`
+        });
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      catSection.classList.remove('hidden');
+      upcomingSection.classList.remove('hidden');
+
+      const grid = document.getElementById('category-grid');
+      const pinned = categories.filter(c => c.pinned).slice(0, 4);
+      const overflow = categories.filter(c => !pinned.includes(c));
+
+      grid.innerHTML = pinned.map(renderCategoryCard).join('');
+
+      document.getElementById('overflow-cat-dots').innerHTML = overflow.slice(0, 3).map(c =>
+        `<span class="w-4 h-4 rounded-full" style="background:${c.color}; box-shadow: 0 0 0 2px var(--alkaa-surface-solid);"></span>`
+      ).join('');
+      document.getElementById('more-cat-label').textContent =
+        overflow.length > 0 ? `+${overflow.length} more` : `${userCats.length} ${userCats.length === 1 ? 'category' : 'categories'}`;
+    }
+
+    function renderUpcoming() {
+      const userCats = categories.filter(c => !c.isUncategorized);
+      if (userCats.length === 0 && tasks.length === 0) return;
+
+      const container = document.getElementById('upcoming-groups');
+      const countBadge = document.getElementById('upcoming-count-badge');
+      const datedTasks = tasks.filter(t => !t.completed && t.dueIsoDate !== null);
+      countBadge.textContent = datedTasks.length;
+
+      container.innerHTML = renderGroupedTasks(datedTasks, {
+        showCategoryPill: true,
+        includeNoDate: false
+      });
+    }
+
+    function renderGroupedTasks(taskList, opts = { showCategoryPill: true, includeNoDate: true }) {
+      const groups = [
+        { key: 'today', label: 'Today' },
+        { key: 'tomorrow', label: 'Tomorrow' },
+        { key: 'next', label: 'In the next days' }
+      ];
+      if (opts.includeNoDate) groups.push({ key: 'none', label: 'No date' });
+
+      if (taskList.length === 0) {
+        return `
+          <div class="alkaa-card rounded-[20px] p-6 text-center space-y-1.5">
+            <p class="text-[15px] font-semibold" style="color: var(--alkaa-text);">Everything is clear</p>
+            <p class="text-[12.5px]" style="color: var(--alkaa-text-secondary);">No tasks here right now.</p>
+          </div>
+        `;
+      }
+
+      // On Medium (Foldable), use a sleek 2-column grid for task cards so square space shines!
+      const listGridCls = viewportMode === 'medium' ? 'grid grid-cols-2 gap-2.5' : 'space-y-2.5';
+
+      return groups.map(group => {
+        const items = taskList.filter(t => getDueGroup(t) === group.key);
+        if (items.length === 0) return '';
+
+        return `
+          <div class="space-y-2.5">
+            <h4 class="text-[13.5px] font-semibold tracking-[-0.01em] px-0.5" style="color: var(--alkaa-text-secondary);">${group.label}</h4>
+            <div class="${listGridCls}">
+              ${items.map(task => renderTaskCard(task, opts)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTaskCard(task, opts = { showCategoryPill: true }) {
+      const cat = getCategory(task.categoryId);
+      const isDark = currentTheme === 'dark';
+      const dueBadge = formatShortDueBadge(task);
+      const repeatObj = getRepeatObj(task.repeat);
+      const hasMetaRow = opts.showCategoryPill || (dueBadge && repeatObj.short);
+      const isSelectedInPane = viewportMode === 'expanded' && currentDetailTaskId === task.id;
+
+      return `
+        <div
+          onclick="openTaskDetail(${task.id})"
+          class="alkaa-card alkaa-card-interactive rounded-[20px] p-3.5 flex items-start gap-3 cursor-pointer"
+          style="${isSelectedInPane ? `border-color: var(--alkaa-accent); box-shadow: 0 0 0 1.5px var(--alkaa-accent-soft), var(--alkaa-surface-shadow);` : ''}"
+        >
+          <button
+            onclick="event.stopPropagation(); completeTask(${task.id})"
+            aria-label="Complete ${escapeHtml(task.title)}"
+            class="mt-0.5 w-[22px] h-[22px] rounded-full border-2 shrink-0 flex items-center justify-center cursor-pointer transition-transform active:scale-90 hover:scale-105"
+            style="border-color: ${cat.color}; background: ${hexToRgba(cat.color, isDark ? 0.14 : 0.08)}; ${cat.isUncategorized ? 'border-style: dashed;' : ''}"
+          >
+            <svg class="w-3 h-3 opacity-0 hover:opacity-70 transition-opacity" style="color: ${cat.color};" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 8.5l3 3 6-6.5"/>
+            </svg>
+          </button>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-[14.5px] font-semibold leading-snug tracking-[-0.01em] truncate" style="color: var(--alkaa-text);">
+                ${escapeHtml(task.title)}
+              </p>
+              ${dueBadge ? `
+                <span class="shrink-0 text-[12px] font-semibold tabular-nums px-2 py-0.5 rounded-full"
+                  style="background: ${task.urgent ? hexToRgba('#EF5350', isDark ? 0.22 : 0.12) : 'var(--glass-chip-bg)'}; color: ${task.urgent ? (isDark ? '#FF8A80' : '#C62828') : 'var(--alkaa-text-secondary)'};">
+                  ${dueBadge}
+                </span>
+              ` : ''}
+            </div>
+
+            ${task.description ? `
+              <p class="text-[12.5px] mt-0.5 truncate" style="color: var(--alkaa-text-secondary);">
+                ${escapeHtml(task.description)}
+              </p>
+            ` : ''}
+
+            ${hasMetaRow ? `
+              <div class="flex items-center flex-wrap gap-2 mt-2">
+                ${opts.showCategoryPill ? `
+                  <span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-2 py-0.5 rounded-full"
+                    style="background: ${cat.isUncategorized ? 'var(--glass-chip-bg)' : hexToRgba(cat.color, isDark ? 0.18 : 0.12)}; color: ${cat.isUncategorized ? 'var(--alkaa-text-secondary)' : (isDark ? '#F4F7FC' : cat.color)};">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background: ${cat.color};"></span>
+                    ${escapeHtml(cat.name)}
+                  </span>
+                ` : ''}
+
+                ${dueBadge && repeatObj.short ? `
+                  <span class="inline-flex items-center gap-1 text-[12px] font-medium" style="color: var(--alkaa-text-tertiary);">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14.5 4.5l2 2-2 2"/><path d="M4 10V8.5a2 2 0 012-2h10.5"/>
+                      <path d="M5.5 15.5l-2-2 2-2"/><path d="M16 10v1.5a2 2 0 01-2 2H3.5"/>
+                    </svg>
+                    ${repeatObj.short}
+                  </span>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================
+    // All Categories Screen (Adaptive Grid: 2 cols Compact, 3 cols Medium/Expanded)
+    // =========================================
+    function renderAllCategoriesScreen(isTopLevelTab = false) {
+      const el = document.getElementById('view-all-categories');
+      const userCats = categories.filter(c => !c.isUncategorized);
+      const uncat = categories.find(c => c.isUncategorized);
+      const isTrueEmpty = userCats.length === 0 && tasks.length === 0;
+      const gridCols = viewportMode === 'compact' ? 'grid-cols-2' : 'grid-cols-3';
+
+      el.innerHTML = `
+        ${isTopLevelTab ? `
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h2 class="text-[26px] font-bold tracking-[-0.028em]" style="color: var(--alkaa-text);">Categories</h2>
+              ${!isTrueEmpty ? `<p class="text-[12.5px] mt-0.5" style="color: var(--alkaa-text-secondary);">${userCats.length} ${userCats.length === 1 ? 'category' : 'categories'} · tap to view tasks</p>` : ''}
+            </div>
+
+            ${!isTrueEmpty ? `
+              <button onclick="openSheet('categoryForm')" class="liquid-glass-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer" style="color: var(--alkaa-accent);">
+                <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                  <path d="M10 4v12M4 10h12"/>
+                </svg>
+                New
+              </button>
+            ` : ''}
+          </div>
+        ` : `
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="goHome()" class="liquid-glass-btn rounded-full pl-2.5 pr-3.5 py-2 flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer" style="color: var(--alkaa-text);">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.5 5L7.5 10l5 5"/>
+              </svg>
+              Home
+            </button>
+
+            ${!isTrueEmpty ? `
+              <button onclick="openSheet('categoryForm')" class="liquid-glass-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer" style="color: var(--alkaa-accent);">
+                <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                  <path d="M10 4v12M4 10h12"/>
+                </svg>
+                New
+              </button>
+            ` : ''}
+          </div>
+
+          <div>
+            <h2 class="text-[26px] font-bold tracking-[-0.028em]" style="color: var(--alkaa-text);">Categories</h2>
+            ${!isTrueEmpty ? `<p class="text-[12.5px] mt-0.5" style="color: var(--alkaa-text-secondary);">${userCats.length} ${userCats.length === 1 ? 'category' : 'categories'} · tap to view tasks</p>` : ''}
+          </div>
+        `}
+
+        ${isTrueEmpty ? renderEmptyState({
+          iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>`,
+          title: 'No categories yet',
+          description: 'Group tasks by work, personal, or anything else you’re tracking.',
+          primaryLabel: 'New category',
+          primaryOnClick: `openSheet('categoryForm')`
+        }) : `
+          <div class="grid ${gridCols} gap-3">
+            ${userCats.map(renderCategoryCard).join('')}
+            ${uncat ? renderCategoryCard(uncat) : ''}
+
+            <button
+              onclick="openSheet('categoryForm')"
+              class="rounded-[22px] p-3 min-h-[112px] flex flex-col items-center justify-center gap-2 cursor-pointer transition active:scale-95"
+              style="border: 1.5px dashed var(--alkaa-divider); background: var(--glass-chip-bg);"
+            >
+              <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: var(--alkaa-accent-soft); color: var(--alkaa-accent);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </span>
+              <span class="text-[13px] font-semibold" style="color: var(--alkaa-accent);">New category</span>
+            </button>
+          </div>
+        `}
+      `;
+    }
+
+    // =========================================
+    // Single Category Screen
+    // =========================================
+    function renderCategoryScreen() {
+      const el = document.getElementById('view-category');
+      const cat = getCategory(currentCategoryScreenId);
+      const isDark = currentTheme === 'dark';
+
+      const openTasks = tasks.filter(t => taskMatchesCategory(t, cat.id) && !t.completed);
+      const completedTasks = tasks.filter(t => taskMatchesCategory(t, cat.id) && t.completed);
+      const totalDone = cat.doneCount + completedTasks.length;
+      const totalAll = openTasks.length + totalDone;
+      const pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+      const backLabel = categoryBackTarget === 'allCategories' ? 'Categories' : 'Home';
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between pt-1">
+          <button onclick="navigateBack()" class="liquid-glass-btn rounded-full pl-2.5 pr-3.5 py-2 flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer" style="color: var(--alkaa-text);">
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.5 5L7.5 10l5 5"/>
+            </svg>
+            ${backLabel}
+          </button>
+
+          ${!cat.isUncategorized ? `
+            <button onclick="openSheet('categoryForm', { editingId: '${cat.id}' })" class="liquid-glass-btn rounded-full px-3.5 py-2 text-[13px] font-semibold cursor-pointer" style="color: var(--alkaa-text);">
+              Edit
+            </button>
+          ` : `
+            <span class="text-[12px] font-semibold px-3 py-1.5 rounded-full" style="background: var(--glass-chip-bg); color: var(--alkaa-text-secondary);">
+              System bucket
+            </span>
+          `}
+        </div>
+
+        <div class="alkaa-card rounded-[24px] p-4 space-y-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0" style="background: ${hexToRgba(cat.color, isDark ? 0.25 : 0.18)}; color: ${cat.color};">
+              ${getIconSvg(cat.iconId, cat.isUncategorized)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-[22px] font-bold tracking-[-0.025em] leading-tight truncate" style="color: var(--alkaa-text);">${escapeHtml(cat.name)}</h2>
+              <p class="text-[12.5px] mt-0.5 tabular-nums" style="color: var(--alkaa-text-secondary);">
+                ${cat.isUncategorized ? `${openTasks.length} uncategorized task${openTasks.length === 1 ? '' : 's'}` : `${openTasks.length} open · ${totalDone} completed (${pct}%)`}
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: ${isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)'};">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${cat.color};"></div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${openTasks.length === 0 ? renderEmptyState({
+            iconSvg: getIconSvg(cat.iconId, cat.isUncategorized),
+            title: cat.isUncategorized ? 'No uncategorized tasks' : `No tasks in ${cat.name} yet`,
+            description: 'Add a task here to start tracking your progress.',
+            accentHex: cat.color,
+            primaryLabel: 'Add task',
+            primaryOnClick: `openSheet('addTask', { categoryId: '${cat.isUncategorized ? '' : cat.id}' })`,
+            compact: true
+          }) : renderGroupedTasks(openTasks, { showCategoryPill: false, includeNoDate: true })}
+        </div>
+
+        ${completedTasks.length > 0 ? `
+          <div class="space-y-2 pt-2">
+            <h4 class="text-[13px] font-semibold px-0.5" style="color: var(--alkaa-text-tertiary);">Completed</h4>
+            <div class="space-y-2">
+              ${completedTasks.map(t => `
+                <div onclick="openTaskDetail(${t.id})" class="alkaa-card rounded-[18px] px-3.5 py-3 flex items-center gap-3 opacity-65 cursor-pointer">
+                  <button onclick="event.stopPropagation(); toggleTaskCompleted(${t.id})" class="w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center text-white cursor-pointer" style="background:${cat.color};">
+                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                  </button>
+                  <span class="text-[14px] line-through truncate" style="color: var(--alkaa-text-secondary);">${escapeHtml(t.title)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // =========================================
+    // Shared Alarm & Recurring Rows
+    // =========================================
+    function renderAlarmAndRepeatRows({ dueIsoDate, dueTime, repeat, onAlarmClickExpr, onRemoveAlarmExpr, onRepeatClickExpr }) {
+      const alarmText = formatAlarmDisplay(dueIsoDate, dueTime);
+      const repeatObj = getRepeatObj(repeat);
+      const hasAlarm = Boolean(dueIsoDate);
+
+      return `
+        <div class="rounded-[18px] overflow-hidden border" style="background: var(--glass-input-bg); border-color: var(--alkaa-divider);">
+          <div class="flex items-center justify-between px-3.5 py-3">
+            <button type="button" onclick="${onAlarmClickExpr}" class="flex-1 flex items-center gap-3 text-left cursor-pointer min-w-0">
+              <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+                style="background: ${hasAlarm ? 'var(--alkaa-accent-soft)' : 'var(--glass-chip-bg)'}; color: ${hasAlarm ? 'var(--alkaa-accent)' : 'var(--alkaa-text-secondary)'};">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3L2 6M22 6l-3-3"/>
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[12px] font-medium" style="color: var(--alkaa-text-tertiary);">Alarm</p>
+                <p class="text-[14px] font-semibold truncate tabular-nums" style="color: ${hasAlarm ? 'var(--alkaa-accent)' : 'var(--alkaa-text)'};">
+                  ${alarmText || 'No alarm'}
+                </p>
+              </div>
+            </button>
+
+            ${hasAlarm ? `
+              <button type="button" onclick="${onRemoveAlarmExpr}" aria-label="Remove alarm"
+                class="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shrink-0 transition active:scale-90"
+                style="background: var(--glass-chip-bg); color: var(--alkaa-text-secondary);">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 4l8 8M12 4l-8 8"/>
+                </svg>
+              </button>
+            ` : `
+              <button type="button" onclick="${onAlarmClickExpr}" class="text-[12px] font-semibold px-2.5 py-1 rounded-full cursor-pointer shrink-0"
+                style="background: var(--alkaa-accent-soft); color: var(--alkaa-accent);">
+                Set
+              </button>
+            `}
+          </div>
+
+          <div class="border-t px-3.5 py-3" style="border-color: var(--alkaa-divider);">
+            <button
+              type="button"
+              onclick="${hasAlarm ? onRepeatClickExpr : onAlarmClickExpr}"
+              class="w-full flex items-center justify-between gap-3 text-left cursor-pointer ${hasAlarm ? '' : 'opacity-55'}"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+                  style="background: ${hasAlarm && repeat !== 'NEVER' ? 'var(--alkaa-accent-soft)' : 'var(--glass-chip-bg)'}; color: ${hasAlarm && repeat !== 'NEVER' ? 'var(--alkaa-accent)' : 'var(--alkaa-text-secondary)'};">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4.5l2 2-2 2"/><path d="M4 10V8.5a2 2 0 012-2h10.5"/>
+                    <path d="M5.5 15.5l-2-2 2-2"/><path d="M16 10v1.5a2 2 0 01-2 2H3.5"/>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[12px] font-medium" style="color: var(--alkaa-text-tertiary);">Recurring</p>
+                  <p class="text-[14px] font-semibold truncate" style="color: var(--alkaa-text);">
+                    ${hasAlarm ? repeatObj.label : 'Set an alarm to repeat'}
+                  </p>
+                </div>
+              </div>
+              <svg class="w-4 h-4 shrink-0" style="color: var(--alkaa-text-tertiary);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 5l5 5-5 5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================
+    // Task Detail Body (Reused in Full-Screen & Expanded Inspector Pane!)
+    // =========================================
+    function renderTaskDetailFieldsHtml(task) {
+      const cat = getCategory(task.categoryId);
+      const isDark = currentTheme === 'dark';
+
+      return `
+        <div class="alkaa-card rounded-[20px] p-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${cat.color};"></span>
+            <span class="text-[12px] font-semibold uppercase tracking-[0.05em]" style="color: var(--alkaa-text-tertiary);">${escapeHtml(cat.name)}</span>
+          </div>
+          <input
+            type="text"
+            value="${escapeHtml(task.title)}"
+            oninput="updateTaskField(${task.id}, 'title', this.value)"
+            placeholder="Task title"
+            class="w-full bg-transparent text-[19px] font-bold tracking-[-0.02em] leading-snug focus:outline-none ${task.completed ? 'line-through opacity-60' : ''}"
+            style="color: var(--alkaa-text);"
+          />
+        </div>
+
+        <div class="alkaa-card rounded-[20px] p-4 space-y-2.5">
+          <div class="flex items-center gap-2 text-[12.5px] font-semibold" style="color: var(--alkaa-text-secondary);">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+            </svg>
+            Category
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            ${categories.map(c => {
+              const selected = taskMatchesCategory(task, c.id);
+              return `
+                <button
+                  onclick="updateTaskCategory(${task.id}, '${c.id}')"
+                  class="mobile-chip"
+                  style="
+                    background: ${selected ? hexToRgba(c.color, isDark ? 0.28 : 0.18) : 'var(--glass-chip-bg)'};
+                    border-color: ${selected ? c.color : 'transparent'};
+                    color: ${selected ? (isDark ? '#FFFFFF' : c.color) : 'var(--alkaa-text-secondary)'};
+                  "
+                >
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.color};"></span>
+                  ${escapeHtml(c.name)}
+                </button>
+              `;
+            }).join('')}
+            <button
+              onclick="openSheet('categoryForm', { returnToSheet: 'detailTask' })"
+              class="mobile-chip"
+              style="border: 1.25px dashed var(--alkaa-accent); color: var(--alkaa-accent); background: transparent;"
+            >+ New</button>
+          </div>
+        </div>
+
+        <div class="alkaa-card rounded-[20px] p-4 space-y-2">
+          <div class="flex items-center gap-2 text-[12.5px] font-semibold" style="color: var(--alkaa-text-secondary);">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6h16M4 12h16M4 18h10"/>
+            </svg>
+            Description
+          </div>
+          <textarea
+            rows="3"
+            oninput="updateTaskField(${task.id}, 'description', this.value)"
+            placeholder="Add notes or details for this task..."
+            class="w-full bg-transparent text-[13.5px] leading-relaxed resize-none focus:outline-none"
+            style="color: var(--alkaa-text);"
+          >${escapeHtml(task.description || '')}</textarea>
+        </div>
+
+        <div class="alkaa-card rounded-[20px] p-3">
+          ${renderAlarmAndRepeatRows({
+            dueIsoDate: task.dueIsoDate,
+            dueTime: task.dueTime,
+            repeat: task.repeat,
+            onAlarmClickExpr: `openDateTimePickerForTask(${task.id})`,
+            onRemoveAlarmExpr: `clearTaskAlarm(${task.id})`,
+            onRepeatClickExpr: `openRepeatMenuForTask(${task.id})`
+          })}
+        </div>
+
+        <p class="text-center text-[12px] pt-1" style="color: var(--alkaa-text-tertiary);">Created ${task.createdAt}</p>
+      `;
+    }
+
+    function renderFullTaskDetailScreen() {
+      const el = document.getElementById('view-task-detail');
+      const task = tasks.find(t => t.id === currentDetailTaskId);
+      if (!task) {
+        el.innerHTML = `<p class="text-center py-12 text-[14px]" style="color:var(--alkaa-text-secondary);">This task is no longer available</p>`;
+        return;
+      }
+
+      const backLabel = detailBackTarget === 'category' ? getCategory(currentCategoryScreenId).name : 'Home';
+      const innerMax = viewportMode === 'medium' ? 'max-w-[540px] mx-auto space-y-4' : 'space-y-4';
+
+      el.innerHTML = `
+        <div class="${innerMax}">
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="navigateBack()" class="liquid-glass-btn rounded-full pl-2.5 pr-3.5 py-2 flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer" style="color: var(--alkaa-text);">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.5 5L7.5 10l5 5"/>
+              </svg>
+              ${escapeHtml(backLabel)}
+            </button>
+
+            <button onclick="toggleTaskCompleted(${task.id})"
+              class="liquid-glass-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12.5px] font-semibold cursor-pointer"
+              style="color: ${task.completed ? '#2E7D32' : 'var(--alkaa-accent)'};">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10" cy="10" r="7.5"/><path d="M7 10.2l2 2 4-4.2"/>
+              </svg>
+              ${task.completed ? 'Completed' : 'Mark done'}
+            </button>
+          </div>
+          ${renderTaskDetailFieldsHtml(task)}
+        </div>
+      `;
+    }
+
+    function renderExpandedDetailPane() {
+      const container = document.getElementById('expanded-detail-content');
+      const task = tasks.find(t => t.id === currentDetailTaskId);
+
+      if (!task) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center px-6 space-y-3">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: var(--glass-chip-bg); color: var(--alkaa-text-tertiary);">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/><path d="M9.5 10.5l1.8 1.8 3.4-3.6"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-[14.5px] font-semibold" style="color: var(--alkaa-text);">Select a task to see the details</p>
+              <p class="text-[12.5px] mt-1" style="color: var(--alkaa-text-secondary);">Click any task on the left to inspect or edit it side-by-side.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between pb-1">
+          <button onclick="toggleTaskCompleted(${task.id})"
+            class="liquid-glass-btn rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-[12.5px] font-semibold cursor-pointer"
+            style="color: ${task.completed ? '#2E7D32' : 'var(--alkaa-accent)'};">
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="7.5"/><path d="M7 10.2l2 2 4-4.2"/>
+            </svg>
+            ${task.completed ? 'Completed' : 'Mark done'}
+          </button>
+
+          <button onclick="clearInspectorSelection()" aria-label="Close detail pane"
+            class="liquid-glass-btn w-[30px] h-[30px] rounded-full flex items-center justify-center cursor-pointer"
+            style="color: var(--alkaa-text-secondary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+            </svg>
+          </button>
+        </div>
+
+        ${renderTaskDetailFieldsHtml(task)}
+      `;
+    }
+
+    // =========================================
+    // Adaptive Modal Sheets / Centered Dialogs
+    // =========================================
+    function positionSheetContainer() {
+      const container = document.getElementById('sheet-container');
+
+      if (viewportMode === 'compact') {
+        container.className = 'absolute bottom-0 inset-x-0 z-40 glass-sheet rounded-t-[30px] px-5 pt-5 pb-7 max-h-[84%] overflow-y-auto no-scrollbar';
+      } else {
+        // Medium & Expanded: Centered floating Liquid Glass Dialog!
+        container.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 glass-dialog dialog-enter w-[400px] max-w-[90%] rounded-[28px] p-5 max-h-[85%] overflow-y-auto no-scrollbar';
+      }
+    }
+
+    function openSheet(type, opts = {}) {
+      closeDialog();
+      activeSheetType = type;
+
+      if (type === 'addTask') {
+        if (!opts.preserveDraft) {
+          addDraft = { title: '', categoryId: opts.categoryId || null, dueIsoDate: null, dueTime: null, repeat: 'NEVER' };
+        }
+        renderAddTaskSheet();
+        setTimeout(() => document.getElementById('new-task-title')?.focus(), 70);
+      } else if (type === 'categoryForm') {
+        if (opts.editingId) {
+          const existing = categories.find(c => c.id === opts.editingId);
+          catDraft = {
+            editingId: existing.id,
+            name: existing.name,
+            color: existing.color,
+            iconId: existing.iconId || 'bookmark',
+            returnToSheet: null
+          };
+        } else {
+          catDraft = {
+            editingId: null,
+            name: '',
+            color: CATEGORY_COLORS[0].hex,
+            iconId: 'bookmark',
+            returnToSheet: opts.returnToSheet || null
+          };
+        }
+        renderCategoryFormSheet();
+        setTimeout(() => document.getElementById('cat-name-input')?.focus(), 70);
+      } else if (type === 'tracker') {
+        renderTrackerSheet();
+      }
+
+      positionSheetContainer();
+      document.getElementById('sheet-backdrop').classList.remove('hidden');
+      document.getElementById('sheet-container').classList.remove('hidden');
+    }
+
+    function closeSheet() {
+      activeSheetType = null;
+      document.getElementById('sheet-backdrop').classList.add('hidden');
+      document.getElementById('sheet-container').classList.add('hidden');
+    }
+
+    function renderAddTaskSheet() {
+      const content = document.getElementById('sheet-content');
+      const isDark = currentTheme === 'dark';
+
+      content.innerHTML = `
+        ${renderSheetHeader('New Task')}
+
+        <form onsubmit="handleAddTask(event)" class="space-y-4">
+          <div class="rounded-[16px] px-3.5 py-3" style="background: var(--glass-input-bg);">
+            <input
+              id="new-task-title"
+              required
+              type="text"
+              value="${escapeHtml(addDraft.title)}"
+              oninput="addDraft.title = this.value"
+              placeholder="What needs to be done?"
+              class="w-full bg-transparent text-[15px] font-medium focus:outline-none"
+              style="color: var(--alkaa-text);"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[12px] font-semibold uppercase tracking-[0.04em]" style="color: var(--alkaa-text-tertiary);">Category</p>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              ${categories.map(c => {
+                const selected = (c.id === 'none' && !addDraft.categoryId) || (addDraft.categoryId === c.id);
+                return `
+                  <button
+                    type="button"
+                    onclick="addDraft.categoryId = '${c.id}' === 'none' ? null : '${c.id}'; renderAddTaskSheet();"
+                    class="mobile-chip"
+                    style="
+                      background: ${selected ? hexToRgba(c.color, isDark ? 0.28 : 0.18) : 'var(--glass-chip-bg)'};
+                      border-color: ${selected ? c.color : 'transparent'};
+                      color: ${selected ? (isDark ? '#FFFFFF' : c.color) : 'var(--alkaa-text-secondary)'};
+                    "
+                  >
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.color};"></span>
+                    ${escapeHtml(c.name)}
+                  </button>
+                `;
+              }).join('')}
+              <button
+                type="button"
+                onclick="openSheet('categoryForm', { returnToSheet: 'addTask' })"
+                class="mobile-chip"
+                style="border: 1.25px dashed var(--alkaa-accent); color: var(--alkaa-accent); background: transparent;"
+              >+ New</button>
+            </div>
+          </div>
+
+          ${renderAlarmAndRepeatRows({
+            dueIsoDate: addDraft.dueIsoDate,
+            dueTime: addDraft.dueTime,
+            repeat: addDraft.repeat,
+            onAlarmClickExpr: `openDateTimePickerForDraft()`,
+            onRemoveAlarmExpr: `addDraft.dueIsoDate = null; addDraft.dueTime = null; addDraft.repeat = 'NEVER'; renderAddTaskSheet();`,
+            onRepeatClickExpr: `openRepeatMenuForDraft()`
+          })}
+
+          <button type="submit" class="liquid-glass-cta w-full py-3.5 rounded-[16px] text-[14.5px] font-semibold cursor-pointer">
+            Add Task
+          </button>
+        </form>
+      `;
+    }
+
+    function renderCategoryFormSheet() {
+      const content = document.getElementById('sheet-content');
+      const isEditing = Boolean(catDraft.editingId);
+      const isDark = currentTheme === 'dark';
+      const previewName = catDraft.name.trim() || 'Category name';
+
+      content.innerHTML = `
+        ${renderSheetHeader(isEditing ? 'Edit Category' : 'New Category', 'cancelCategoryForm()')}
+
+        <form onsubmit="handleSaveCategory(event)" class="space-y-4">
+          <div class="rounded-[18px] p-3.5 flex items-center justify-between transition-colors duration-200"
+            style="background: ${hexToRgba(catDraft.color, isDark ? 0.22 : 0.13)}; border: 1px solid ${hexToRgba(catDraft.color, 0.35)};">
+            <div class="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onclick="openIconPickerDialog()"
+                aria-label="Choose category icon"
+                class="relative w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 cursor-pointer transition-transform active:scale-92 hover:scale-105"
+                style="background: ${hexToRgba(catDraft.color, 0.24)}; color: ${catDraft.color}; border: 1px solid ${hexToRgba(catDraft.color, 0.40)};"
+              >
+                ${getIconSvg(catDraft.iconId)}
+                <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center shadow"
+                  style="background: var(--alkaa-surface-solid); color: var(--alkaa-text-secondary); border: 1px solid var(--alkaa-divider);">
+                  <svg class="w-2.5 h-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11.5 2.5l2 2-7.5 7.5-2.5.5.5-2.5 7.5-7.5z"/>
+                  </svg>
+                </span>
+              </button>
+              <div class="min-w-0">
+                <p id="cat-preview-name" class="text-[15.5px] font-bold truncate leading-snug" style="color: var(--alkaa-text);">${escapeHtml(previewName)}</p>
+                <button type="button" onclick="openIconPickerDialog()" class="text-[12px] font-medium cursor-pointer" style="color: var(--alkaa-text-secondary);">
+                  Tap icon to change
+                </button>
+              </div>
+            </div>
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: ${catDraft.color};"></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex-1 rounded-[16px] px-3.5 py-3" style="background: var(--glass-input-bg);">
+              <input
+                id="cat-name-input"
+                required
+                type="text"
+                value="${escapeHtml(catDraft.name)}"
+                oninput="catDraft.name = this.value; document.getElementById('cat-preview-name').textContent = this.value.trim() || 'Category name';"
+                placeholder="Category name"
+                class="w-full bg-transparent text-[15px] font-medium focus:outline-none"
+                style="color: var(--alkaa-text);"
+              />
+            </div>
+            ${isEditing ? `
+              <button type="button" onclick="openDeleteCategoryDialog('${catDraft.editingId}')" aria-label="Remove category"
+                class="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 cursor-pointer transition active:scale-95"
+                style="background: var(--alkaa-danger-soft); color: var(--alkaa-danger);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                </svg>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[12px] font-semibold uppercase tracking-[0.04em]" style="color: var(--alkaa-text-tertiary);">Color</p>
+            <div class="flex items-center justify-between gap-1.5 py-1">
+              ${CATEGORY_COLORS.map(c => {
+                const selected = catDraft.color.toLowerCase() === c.hex.toLowerCase();
+                return `
+                  <button
+                    type="button"
+                    aria-label="${c.name}"
+                    onclick="catDraft.color = '${c.hex}'; renderCategoryFormSheet();"
+                    class="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-90"
+                    style="background: ${c.hex}; box-shadow: ${selected ? `0 0 0 2.5px var(--alkaa-surface-solid), 0 0 0 4.5px ${c.hex}` : 'none'};"
+                  >
+                    ${selected ? `<span class="w-3.5 h-3.5 rounded-full" style="background: var(--alkaa-surface-solid);"></span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-[18px] text-[14.5px] font-semibold text-white cursor-pointer transition-colors duration-200"
+            style="background: ${catDraft.color}; box-shadow: 0 10px 22px -6px ${hexToRgba(catDraft.color, 0.55)};">
+            Save
+          </button>
+        </form>
+      `;
+    }
+
+    function openIconPickerDialog() {
+      const box = document.getElementById('dialog-box');
+      const isDark = currentTheme === 'dark';
+      box.innerHTML = `
+        <div class="grid grid-cols-[30px_1fr_30px] items-center mb-4">
+          <span></span>
+          <h4 class="text-center text-[15.5px] font-semibold" style="color: var(--alkaa-text);">Choose Icon</h4>
+          <button type="button" onclick="closeDialog()" aria-label="Close"
+            class="liquid-glass-btn w-[30px] h-[30px] rounded-full flex items-center justify-center cursor-pointer justify-self-end"
+            style="color: var(--alkaa-text-secondary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5">
+          ${CATEGORY_ICONS.map(ic => {
+            const selected = catDraft.iconId === ic.id;
+            return `
+              <button
+                type="button"
+                onclick="selectCategoryIcon('${ic.id}')"
+                class="rounded-[16px] py-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition active:scale-92"
+                style="
+                  background: ${selected ? hexToRgba(catDraft.color, isDark ? 0.28 : 0.18) : 'var(--glass-chip-bg)'};
+                  border: 1.5px solid ${selected ? catDraft.color : 'transparent'};
+                  color: ${selected ? catDraft.color : 'var(--alkaa-text-secondary)'};
+                "
+              >
+                ${ic.svg}
+                <span class="text-[12px] font-medium" style="color: ${selected ? 'var(--alkaa-text)' : 'var(--alkaa-text-tertiary)'};">${ic.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      document.getElementById('dialog-backdrop').classList.remove('hidden');
+    }
+
+    function selectCategoryIcon(iconId) {
+      catDraft.iconId = iconId;
+      closeDialog();
+      renderCategoryFormSheet();
+    }
+
+    function cancelCategoryForm() {
+      if (catDraft.returnToSheet === 'addTask') openSheet('addTask', { preserveDraft: true });
+      else closeSheet();
+    }
+
+    function handleSaveCategory(e) {
+      e.preventDefault();
+      const name = catDraft.name.trim();
+      if (!name) return;
+
+      if (catDraft.editingId) {
+        const existing = categories.find(c => c.id === catDraft.editingId);
+        if (existing) {
+          existing.name = name;
+          existing.color = catDraft.color;
+          existing.iconId = catDraft.iconId;
+        }
+        closeSheet();
+        renderAll();
+      } else {
+        const newId = 'cat_' + Date.now();
+        categories.push({
+          id: newId,
+          name,
+          color: catDraft.color,
+          iconId: catDraft.iconId,
+          pinned: false,
+          doneCount: 0,
+          isUncategorized: false
+        });
+
+        if (catDraft.returnToSheet === 'addTask') {
+          addDraft.categoryId = newId;
+          openSheet('addTask', { preserveDraft: true });
+        } else if (catDraft.returnToSheet === 'detailTask' && currentDetailTaskId) {
+          updateTaskCategory(currentDetailTaskId, newId);
+          closeSheet();
+        } else {
+          closeSheet();
+          renderAll();
+        }
+      }
+    }
+
+    function openDeleteCategoryDialog(catId) {
+      const cat = categories.find(c => c.id === catId);
+      if (!cat) return;
+      const box = document.getElementById('dialog-box');
+      box.innerHTML = `
+        <h4 class="text-[17px] font-bold" style="color: var(--alkaa-text);">Remove category</h4>
+        <p class="text-[13.5px] leading-relaxed mt-2" style="color: var(--alkaa-text-secondary);">
+          Are you sure you want to remove "${escapeHtml(cat.name)}"? Removing it will also remove all tasks under this category.
+        </p>
+        <div class="flex items-center justify-end gap-2 mt-5">
+          <button onclick="closeDialog()" class="px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer" style="background: var(--glass-chip-bg); color: var(--alkaa-text);">Cancel</button>
+          <button onclick="confirmDeleteCategory('${cat.id}')" class="px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer text-white" style="background: #C62828;">Remove</button>
+        </div>
+      `;
+      document.getElementById('dialog-backdrop').classList.remove('hidden');
+    }
+
+    function confirmDeleteCategory(catId) {
+      categories = categories.filter(c => c.id !== catId);
+      tasks = tasks.filter(t => t.categoryId !== catId);
+      closeDialog();
+      closeSheet();
+      if (currentScreen === 'category' && currentCategoryScreenId === catId) {
+        if (viewportMode !== 'compact') {
+          currentScreen = 'root';
+          activeTab = 'categories';
+        } else {
+          currentScreen = 'allCategories';
+        }
+      }
+      renderAll();
+    }
+
+    function renderTrackerSheet() {
+      const content = document.getElementById('sheet-content');
+      const totalDone = categories.reduce((sum, c) => sum + c.doneCount, 0) + tasks.filter(t => t.completed).length;
+
+      if (totalDone === 0) {
+        content.innerHTML = `
+          ${renderSheetHeader('Task Tracker')}
+          ${renderEmptyState({
+            iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><rect x="6" y="11" width="3" height="8" rx="1"/><rect x="11" y="7" width="3" height="12" rx="1"/><rect x="16" y="4" width="3" height="15" rx="1"/></svg>`,
+            title: 'No completed tasks yet',
+            description: 'Tasks you finish over the last 30 days will appear here.',
+            compact: true
+          })}
+        `;
+        return;
+      }
+
+      const trackedCats = categories.filter(c => !c.isUncategorized || c.doneCount > 0).slice(0, 4);
+      content.innerHTML = `
+        ${renderSheetHeader('Task Tracker')}
+        <p class="text-center text-[12.5px] -mt-2 mb-4" style="color: var(--alkaa-text-secondary);">Completed in the last 30 days</p>
+        <div class="alkaa-card rounded-[20px] p-4 mb-3 flex items-center justify-between">
+          <div>
+            <p class="text-[28px] font-bold tabular-nums leading-none" style="color: var(--alkaa-text);">${totalDone}</p>
+            <p class="text-[12px] mt-1" style="color: var(--alkaa-text-secondary);">Completed tasks</p>
+          </div>
+          <div class="flex items-end gap-1.5 h-12">
+            ${[35, 65, 50, 85, 60, 95, 75].map((h, i) => `
+              <div class="w-2.5 rounded-full" style="height:${h}%; background:${i === 5 ? 'var(--alkaa-accent)' : 'var(--alkaa-ring-track)'};"></div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          ${trackedCats.map(c => `
+            <div class="alkaa-card rounded-[14px] px-3 py-2.5 flex items-center justify-between">
+              <span class="text-[12.5px] font-medium flex items-center gap-1.5 truncate" style="color: var(--alkaa-text);">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.color};"></span>${escapeHtml(c.name)}
+              </span>
+              <span class="text-[13px] font-bold tabular-nums" style="color: var(--alkaa-text-secondary);">${c.doneCount}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================
+    // DateTime Picker & Recurring Menu Dialogs
+    // =========================================
+    function openDateTimePickerDialog(initialIso, initialTime, onConfirm) {
+      const [h, m] = (initialTime || '09:00').split(':').map(Number);
+      pickerState = {
+        step: 'DATE',
+        isoDate: initialIso || TOMORROW_ISO,
+        hour: isNaN(h) ? 9 : h,
+        minute: isNaN(m) ? 0 : m,
+        onConfirm
+      };
+      renderDateTimePickerDialog();
+      document.getElementById('dialog-backdrop').classList.remove('hidden');
+    }
+
+    function openDateTimePickerForDraft() {
+      openDateTimePickerDialog(addDraft.dueIsoDate, addDraft.dueTime, (iso, time) => {
+        addDraft.dueIsoDate = iso;
+        addDraft.dueTime = time;
+        renderAddTaskSheet();
+      });
+    }
+
+    function openDateTimePickerForTask(taskId) {
+      const t = tasks.find(x => x.id === taskId);
+      if (!t) return;
+      openDateTimePickerDialog(t.dueIsoDate, t.dueTime, (iso, time) => {
+        t.dueIsoDate = iso;
+        t.dueTime = time;
+        renderAll();
+      });
+    }
+
+    function renderDateTimePickerDialog() {
+      const box = document.getElementById('dialog-box');
+      const selectedDay = Number(pickerState.isoDate.split('-')[2]);
+
+      if (pickerState.step === 'DATE') {
+        const blanks = 2;
+        const days = Array.from({ length: 31 }, (_, i) => i + 1);
+        box.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-[12px] font-semibold uppercase tracking-[0.05em]" style="color: var(--alkaa-text-tertiary);">Select Date · Step 1/2</p>
+              <h4 class="text-[18px] font-bold mt-0.5" style="color: var(--alkaa-text);">December 2026</h4>
+            </div>
+            <button onclick="closeDialog()" class="text-[12.5px] font-semibold cursor-pointer" style="color: var(--alkaa-text-secondary);">Cancel</button>
+          </div>
+          <div class="grid grid-cols-7 text-center text-[12px] font-semibold mb-1.5" style="color: var(--alkaa-text-tertiary);">
+            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[13px] tabular-nums">
+            ${Array.from({ length: blanks }).map(() => `<span></span>`).join('')}
+            ${days.map(d => {
+              const iso = `2026-12-${pad2(d)}`;
+              const isSelected = d === selectedDay;
+              const isToday = iso === TODAY_ISO;
+              return `
+                <button type="button" onclick="pickerState.isoDate = '${iso}'; renderDateTimePickerDialog();"
+                  class="h-8 rounded-full flex items-center justify-center font-semibold cursor-pointer transition"
+                  style="background: ${isSelected ? 'var(--alkaa-accent)' : (isToday ? 'var(--alkaa-accent-soft)' : 'transparent')}; color: ${isSelected ? 'var(--alkaa-on-accent)' : (isToday ? 'var(--alkaa-accent)' : 'var(--alkaa-text)')};">
+                  ${d}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex items-center justify-between mt-4 pt-3 border-t" style="border-color: var(--alkaa-divider);">
+            <span class="text-[13px] font-semibold" style="color: var(--alkaa-text-secondary);">${formatIsoDateShort(pickerState.isoDate)}</span>
+            <button type="button" onclick="pickerState.step = 'TIME'; renderDateTimePickerDialog();" class="liquid-glass-cta px-5 py-2 rounded-full text-[13.5px] font-semibold cursor-pointer">Next</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-[12px] font-semibold uppercase tracking-[0.05em]" style="color: var(--alkaa-text-tertiary);">Select Time · Step 2/2</p>
+              <h4 class="text-[18px] font-bold mt-0.5" style="color: var(--alkaa-text);">${formatIsoDateShort(pickerState.isoDate)}</h4>
+            </div>
+            <button onclick="pickerState.step = 'DATE'; renderDateTimePickerDialog();" class="text-[12.5px] font-semibold cursor-pointer" style="color: var(--alkaa-accent);">Back</button>
+          </div>
+          <div class="flex items-center justify-center gap-3 py-3">
+            <div class="flex flex-col items-center gap-1.5">
+              <button type="button" onclick="adjustPickerTime(1, 0)" class="w-16 py-1.5 rounded-xl text-[14px] font-bold cursor-pointer" style="background: var(--glass-chip-bg); color: var(--alkaa-text);">+</button>
+              <div class="w-20 h-16 rounded-[18px] flex items-center justify-center text-[32px] font-bold tabular-nums" style="background: var(--alkaa-accent-soft); color: var(--alkaa-accent);">${pad2(pickerState.hour)}</div>
+              <button type="button" onclick="adjustPickerTime(-1, 0)" class="w-16 py-1.5 rounded-xl text-[14px] font-bold cursor-pointer" style="background: var(--glass-chip-bg); color: var(--alkaa-text);">−</button>
+            </div>
+            <span class="text-[28px] font-bold pb-1" style="color: var(--alkaa-text-tertiary);">:</span>
+            <div class="flex flex-col items-center gap-1.5">
+              <button type="button" onclick="adjustPickerTime(0, 15)" class="w-16 py-1.5 rounded-xl text-[14px] font-bold cursor-pointer" style="background: var(--glass-chip-bg); color: var(--alkaa-text);">+</button>
+              <div class="w-20 h-16 rounded-[18px] flex items-center justify-center text-[32px] font-bold tabular-nums" style="background: var(--glass-input-bg); color: var(--alkaa-text);">${pad2(pickerState.minute)}</div>
+              <button type="button" onclick="adjustPickerTime(0, -15)" class="w-16 py-1.5 rounded-xl text-[14px] font-bold cursor-pointer" style="background: var(--glass-chip-bg); color: var(--alkaa-text);">−</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-2 mt-2">
+            ${['09:00', '14:00', '18:30', '20:00'].map(t => {
+              const [qh, qm] = t.split(':').map(Number);
+              return `<button type="button" onclick="pickerState.hour=${qh}; pickerState.minute=${qm}; renderDateTimePickerDialog();" class="px-2.5 py-1 rounded-full text-[12px] font-semibold tabular-nums cursor-pointer" style="background: var(--glass-chip-bg); color: var(--alkaa-text-secondary);">${t}</button>`;
+            }).join('')}
+          </div>
+          <div class="flex items-center justify-end gap-2 mt-5 pt-3 border-t" style="border-color: var(--alkaa-divider);">
+            <button type="button" onclick="closeDialog()" class="px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer" style="background: var(--glass-chip-bg); color: var(--alkaa-text);">Cancel</button>
+            <button type="button" onclick="confirmDateTimePicker()" class="liquid-glass-cta px-5 py-2 rounded-full text-[13.5px] font-semibold cursor-pointer">Confirm</button>
+          </div>
+        `;
+      }
+    }
+
+    function adjustPickerTime(dh, dm) {
+      pickerState.hour = (pickerState.hour + dh + 24) % 24;
+      pickerState.minute = (pickerState.minute + dm + 60) % 60;
+      renderDateTimePickerDialog();
+    }
+
+    function confirmDateTimePicker() {
+      const formattedTime = `${pad2(pickerState.hour)}:${pad2(pickerState.minute)}`;
+      const cb = pickerState.onConfirm;
+      closeDialog();
+      if (cb) cb(pickerState.isoDate, formattedTime);
+    }
+
+    function openRepeatMenuDialog(currentRepeat, onSelect) {
+      window._repeatMenuCallback = onSelect;
+      const box = document.getElementById('dialog-box');
+      box.innerHTML = `
+        <div class="grid grid-cols-[30px_1fr_30px] items-center mb-3">
+          <span></span>
+          <h4 class="text-center text-[15.5px] font-semibold" style="color: var(--alkaa-text);">Recurring</h4>
+          <button type="button" onclick="closeDialog()" aria-label="Close"
+            class="liquid-glass-btn w-[30px] h-[30px] rounded-full flex items-center justify-center cursor-pointer justify-self-end"
+            style="color: var(--alkaa-text-secondary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
+          </button>
+        </div>
+        <div class="space-y-1">
+          ${REPEAT_INTERVALS.map(rep => {
+            const selected = rep.id === currentRepeat;
+            return `
+              <button type="button" onclick="selectRepeatFromMenu('${rep.id}')"
+                class="w-full px-3.5 py-2.5 rounded-[14px] flex items-center justify-between text-[14px] font-medium cursor-pointer transition"
+                style="background: ${selected ? 'var(--alkaa-accent-soft)' : 'transparent'}; color: ${selected ? 'var(--alkaa-accent)' : 'var(--alkaa-text)'};">
+                <span class="${selected ? 'font-semibold' : ''}">${rep.label}</span>
+                ${selected ? `<svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      document.getElementById('dialog-backdrop').classList.remove('hidden');
+    }
+
+    function selectRepeatFromMenu(repId) {
+      const cb = window._repeatMenuCallback;
+      closeDialog();
+      if (cb) cb(repId);
+    }
+
+    function openRepeatMenuForDraft() {
+      openRepeatMenuDialog(addDraft.repeat, repId => { addDraft.repeat = repId; renderAddTaskSheet(); });
+    }
+
+    function openRepeatMenuForTask(taskId) {
+      const t = tasks.find(x => x.id === taskId);
+      if (!t) return;
+      openRepeatMenuDialog(t.repeat, repId => { t.repeat = repId; renderAll(); });
+    }
+
+    function closeDialog() {
+      document.getElementById('dialog-backdrop').classList.add('hidden');
+    }
+
+    // =========================================
+    // Task Mutations & Nav Lens Sync
+    // =========================================
+    function handleAddTask(e) {
+      e.preventDefault();
+      const title = addDraft.title.trim();
+      if (!title) return;
+      const newTask = {
+        id: Date.now(),
+        title,
+        description: '',
+        categoryId: addDraft.categoryId,
+        dueIsoDate: addDraft.dueIsoDate,
+        dueTime: addDraft.dueTime,
+        urgent: false,
+        repeat: addDraft.dueIsoDate ? addDraft.repeat : 'NEVER',
+        createdAt: 'Dec 10, 2026',
+        completed: false
+      };
+      tasks.unshift(newTask);
+      if (viewportMode === 'expanded') currentDetailTaskId = newTask.id;
+      closeSheet();
+      renderAll();
+    }
+
+    function updateTaskField(id, field, value) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t[field] = value;
+      // Keep list synced live in Expanded 2-pane mode without losing input focus
+      if (viewportMode === 'expanded') {
+        if (currentScreen === 'root' && activeTab === 'home') renderUpcoming();
+        else if (currentScreen === 'category') renderCategoryScreen();
+        else if (currentScreen === 'root' && activeTab === 'search') renderSearch();
+      }
+    }
+
+    function updateTaskCategory(id, catId) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.categoryId = catId === 'none' ? null : catId;
+      renderAll();
+    }
+
+    function clearTaskAlarm(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.dueIsoDate = null;
+      t.dueTime = null;
+      t.repeat = 'NEVER';
+      t.urgent = false;
+      renderAll();
+    }
+
+    function completeTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.completed = true;
+      lastCompletedTaskId = id;
+      renderAll();
+      showToast('Task completed');
+    }
+
+    function toggleTaskCompleted(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.completed = !task.completed;
+      if (task.completed) {
+        lastCompletedTaskId = id;
+        showToast('Task completed');
+      }
+      renderAll();
+    }
+
+    function undoLastComplete() {
+      if (lastCompletedTaskId == null) return;
+      const task = tasks.find(t => t.id === lastCompletedTaskId);
+      if (task) task.completed = false;
+      lastCompletedTaskId = null;
+      hideToast();
+      renderAll();
+    }
+
+    function showToast(msg) {
+      document.getElementById('toast-msg').textContent = msg;
+      const toast = document.getElementById('undo-toast');
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('undo-toast');
+      toast.classList.add('opacity-0', 'translate-y-3');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }
+
+    function renderNavState() {
+      // Compact bottom pill lens (3 tabs: Home, Search, Settings)
+      const compactIdx = Math.max(0, COMPACT_TABS.indexOf(activeTab));
+      document.getElementById('nav-lens').style.transform = `translateX(${compactIdx * 100}%)`;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.style.color = btn.dataset.tab === activeTab ? 'var(--alkaa-accent)' : 'var(--alkaa-text-secondary)';
+      });
+
+      // Medium vertical rail lens (4 tabs: Home, Categories, Search, Settings -> 62px height + 6px gap = 68px step)
+      const largeIdx = Math.max(0, LARGE_TABS.indexOf(activeTab));
+      document.getElementById('rail-lens').style.transform = `translateY(${largeIdx * 68}px)`;
+      document.querySelectorAll('.rail-btn').forEach(btn => {
+        btn.style.color = btn.dataset.railTab === activeTab ? 'var(--alkaa-accent)' : 'var(--alkaa-text-secondary)';
+      });
+
+      // Expanded sidebar lens (4 tabs: 44px height + 4px gap = 48px step)
+      document.getElementById('sidebar-lens').style.transform = `translateY(${largeIdx * 48}px)`;
+      document.querySelectorAll('.side-btn').forEach(btn => {
+        btn.style.color = btn.dataset.sideTab === activeTab ? 'var(--alkaa-accent)' : 'var(--alkaa-text-secondary)';
+      });
+    }
+
+    function renderSearch() {
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const resultsEl = document.getElementById('search-results');
+      const openTasks = tasks.filter(t => !t.completed);
+      const matches = openTasks.filter(t => (
+        !q || t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q) || getCategory(t.categoryId).name.toLowerCase().includes(q)
+      ));
+      const cls = viewportMode === 'medium' ? 'grid grid-cols-2 gap-2.5' : 'space-y-2.5';
+      resultsEl.className = cls;
+
+      if (matches.length > 0) {
+        resultsEl.innerHTML = matches.map(t => renderTaskCard(t, { showCategoryPill: true })).join('');
+        return;
+      }
+
+      const searchIcon = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>`;
+      if (openTasks.length === 0 && !q) {
+        resultsEl.innerHTML = renderEmptyState({
+          iconSvg: searchIcon,
+          title: 'Nothing to search yet',
+          description: 'Tasks you create will appear here.'
+        });
+      } else {
+        resultsEl.innerHTML = renderEmptyState({
+          iconSvg: searchIcon,
+          title: 'No tasks found',
+          description: 'Try a different keyword.',
+          compact: true
+        });
+      }
+    }
+
+    // =========================================
+    // Populated / Empty Data Mode Switcher
+    // =========================================
+    function setDataMode(mode) {
+      if (mode === dataMode) {
+        updateDataModeButtons();
+        return;
+      }
+
+      if (mode === 'empty') {
+        savedPopulatedSnapshot = {
+          categories: JSON.parse(JSON.stringify(categories)),
+          tasks: JSON.parse(JSON.stringify(tasks)),
+          baseCompletedToday,
+          currentDetailTaskId
+        };
+        categories = [
+          { id: 'none', name: 'No Category', color: '#64748B', iconId: 'inbox', pinned: true, doneCount: 0, isUncategorized: true }
+        ];
+        tasks = [];
+        baseCompletedToday = 0;
+        currentDetailTaskId = null;
+
+        // If viewing a task detail or a deleted user category, fall back cleanly
+        if (currentScreen === 'detail') {
+          currentScreen = 'root';
+          activeTab = 'home';
+        } else if (currentScreen === 'category' && currentCategoryScreenId !== 'none') {
+          currentScreen = viewportMode === 'compact' ? 'allCategories' : 'root';
+          if (viewportMode !== 'compact') activeTab = 'categories';
+        }
+      } else if (savedPopulatedSnapshot) {
+        categories = savedPopulatedSnapshot.categories;
+        tasks = savedPopulatedSnapshot.tasks;
+        baseCompletedToday = savedPopulatedSnapshot.baseCompletedToday;
+        currentDetailTaskId = savedPopulatedSnapshot.currentDetailTaskId || (tasks[0] ? tasks[0].id : null);
+      }
+
+      dataMode = mode;
+      updateDataModeButtons();
+      renderAll();
+      if (activeSheetType === 'addTask') renderAddTaskSheet();
+      if (activeSheetType === 'tracker') renderTrackerSheet();
+    }
+
+    function updateDataModeButtons() {
+      const activeCls = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+      const inactiveCls = 'text-[var(--muted-foreground)]';
+      document.getElementById('btn-populated').className = `px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${dataMode === 'populated' ? activeCls : inactiveCls}`;
+      document.getElementById('btn-empty').className = `px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${dataMode === 'empty' ? activeCls : inactiveCls}`;
+    }
+
+    // =========================================
+    // Theme Menu & Controls
+    // =========================================
+    function getThemePreferenceLabel() {
+      const opt = THEME_OPTIONS.find(o => o.id === themePreference);
+      return opt ? opt.label : 'System default';
+    }
+
+    function resolveVisualTheme(pref) {
+      if (pref === 'system') {
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      return pref;
+    }
+
+    function setTheme(pref) {
+      themePreference = pref;
+      currentTheme = resolveVisualTheme(pref);
+      document.getElementById('device-root').setAttribute('data-theme', currentTheme);
+      const activeCls = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+      const inactiveCls = 'text-[var(--muted-foreground)]';
+      document.getElementById('btn-light').className = `px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${currentTheme === 'light' ? activeCls : inactiveCls}`;
+      document.getElementById('btn-dark').className = `px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${currentTheme === 'dark' ? activeCls : inactiveCls}`;
+      renderAll();
+      if (activeSheetType === 'addTask') renderAddTaskSheet();
+      if (activeSheetType === 'categoryForm') renderCategoryFormSheet();
+      if (activeSheetType === 'tracker') renderTrackerSheet();
+    }
+
+    function openThemeMenuDialog() {
+      const box = document.getElementById('dialog-box');
+      box.innerHTML = `
+        <div class="grid grid-cols-[30px_1fr_30px] items-center mb-3.5">
+          <span></span>
+          <h4 class="text-center text-[15.5px] font-semibold" style="color: var(--alkaa-text);">App theme</h4>
+          <button type="button" onclick="closeDialog()" aria-label="Close"
+            class="liquid-glass-btn w-[30px] h-[30px] rounded-full flex items-center justify-center cursor-pointer justify-self-end"
+            style="color: var(--alkaa-text-secondary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          ${THEME_OPTIONS.map(opt => {
+            const selected = themePreference === opt.id;
+            return `
+              <button type="button" onclick="selectThemePreference('${opt.id}')"
+                class="w-full px-3.5 py-3 rounded-[16px] flex items-center justify-between text-left cursor-pointer transition"
+                style="background: ${selected ? 'var(--alkaa-accent-soft)' : 'transparent'}; color: ${selected ? 'var(--alkaa-accent)' : 'var(--alkaa-text)'};">
+                <div>
+                  <p class="text-[14px] ${selected ? 'font-semibold' : 'font-medium'}">${opt.label}</p>
+                  <p class="text-[12px]" style="color: var(--alkaa-text-secondary);">${opt.desc}</p>
+                </div>
+                ${selected ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      document.getElementById('dialog-backdrop').classList.remove('hidden');
+    }
+
+    function selectThemePreference(pref) {
+      closeDialog();
+      setTheme(pref);
+    }
+
+    // Populate official Alkaa logo images
+    document.querySelectorAll('.alkaa-logo-img').forEach(img => { img.src = ALKAA_LOGO_DATA_URI; });
+
+    // Always initialize in Phone (Compact) mode on the Home screen (Populated)
+    updateDataModeButtons();
+    setTheme('light');
+    setViewport('compact');
+  </script>
+</body>
+</html>
