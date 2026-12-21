@@ -6,6 +6,28 @@
   <title>Kuvio — Alkaa Design System Storybook (v1.5)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    /* Standalone Browser Shell Fallbacks (GitHub Pages) */
+    :root {
+      --background: #F3F5FA;
+      --foreground: #111827;
+      --card: #FFFFFF;
+      --border: rgba(15, 23, 42, 0.10);
+      --primary: #005FB1;
+      --primary-foreground: #FFFFFF;
+      --muted-foreground: #5A6478;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0B0E14;
+        --foreground: #F4F7FC;
+        --card: #181D29;
+        --border: rgba(255, 255, 255, 0.10);
+        --primary: #74B5FF;
+        --primary-foreground: #0B0E14;
+        --muted-foreground: #98A3B8;
+      }
+    }
+
     /* Kuvio Typography Stacks (Bundled OFL fonts in KMP, graceful system fallback in sandbox) */
     .kuvio-font-display {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
